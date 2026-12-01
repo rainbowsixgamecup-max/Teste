@@ -21,12 +21,12 @@
     }
   </style>
 </head>
-<body id="app-body" class="p-3 md:p-5 w-full min-h-screen">
+<body class="p-3 md:p-5 w-full min-h-screen">
 
-  <div id="app-wrapper" class="w-full space-y-4">
+  <div class="w-full space-y-4">
     
     <!-- Topo / Cabeçalho Principal -->
-    <div id="main-top-header" class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-dark">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-dark">
       <div>
         <h1 class="text-2xl font-extrabold text-white flex items-center gap-2">
           <span>🏆</span> Game Cup Rainbow Six Siege
@@ -83,9 +83,6 @@
         </button>
         <button id="nav-confronto" onclick="switchMainTab('confronto')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition whitespace-nowrap text-gray-400 hover:text-white">
           ⚔️ Confronto
-        </button>
-        <button id="nav-estatisticas" onclick="switchMainTab('estatisticas')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition whitespace-nowrap text-gray-400 hover:text-white">
-          📊 Estatísticas
         </button>
         <button id="nav-hist-confrontos" onclick="switchMainTab('hist-confrontos')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition whitespace-nowrap text-gray-400 hover:text-white">
           📜 Histórico de Confrontos
@@ -660,55 +657,6 @@
       </div>
     </div>
 
-    <!-- PAINEL NOVA ABA: ESTATÍSTICAS COMPARATIVAS POR EQUIPE -->
-    <div id="section-estatisticas" class="w-full hidden space-y-1.5 lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
-      
-      <!-- Barra Compacta de Seleção dos 2 Times e Filtro de Competição / Fase -->
-      <div class="bg-dark-card border border-dark rounded-xl px-2.5 py-1.5 shadow-lg shrink-0">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
-          <!-- Pesquisa Time 1 (Esquerda) -->
-          <div class="lg:col-span-4 relative" id="stats-dropdown-container-1">
-            <div class="relative flex items-center">
-              <span class="absolute left-2.5 text-[10px] font-black text-blue-400 uppercase pointer-events-none">Time 1:</span>
-              <input type="text" id="stats-input-team-1" oninput="onStatsTeamSearchInput(1)" onfocus="openStatsTeamDropdown(1)" placeholder="Nome, TAG ou Jogador..." class="w-full bg-[#21262d] border border-dark rounded-lg pl-16 pr-7 py-1 text-[11px] font-bold text-white focus:outline-none focus:border-blue-500">
-              <span class="absolute right-2.5 text-[10px] text-gray-400 pointer-events-none">🔍</span>
-            </div>
-            <div id="stats-list-team-1" class="hidden absolute left-0 right-0 top-full mt-1 bg-[#161b22] border border-dark rounded-xl shadow-2xl max-h-72 overflow-y-auto custom-scroll z-50 divide-y divide-dark"></div>
-          </div>
-
-          <!-- Filtro de Competição e Fase (Múltipla Seleção) -->
-          <div class="lg:col-span-4 relative" id="stats-comp-filter-wrapper">
-            <button type="button" onclick="toggleStatsCompDropdown()" class="w-full bg-[#21262d] border border-dark hover:border-blue-500/60 rounded-lg px-2.5 py-1 text-[11px] font-bold text-white flex items-center justify-between shadow-sm">
-              <span class="flex items-center gap-1.5 truncate">
-                <span>🎯</span>
-                <span id="label-stats-comp-filter" class="truncate">Competições / Fases (Todas)</span>
-              </span>
-              <span class="text-[10px] text-gray-400 shrink-0 ml-1">▼</span>
-            </button>
-
-            <div id="stats-comp-dropdown-menu" class="hidden absolute left-0 right-0 top-full mt-1 bg-[#161b22] border border-dark rounded-xl shadow-2xl p-2.5 z-50 space-y-2 max-h-80 overflow-y-auto custom-scroll">
-              <input type="text" id="input-search-stats-comp" oninput="onStatsCompSearchInput(this.value)" placeholder="Pesquisar competição ou fase..." class="w-full bg-[#21262d] border border-dark rounded-lg px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500">
-              <div id="stats-comp-list-container" class="space-y-1.5"></div>
-            </div>
-          </div>
-
-          <!-- Pesquisa Time 2 (Direita) -->
-          <div class="lg:col-span-4 relative" id="stats-dropdown-container-2">
-            <div class="relative flex items-center">
-              <span class="absolute left-2.5 text-[10px] font-black text-red-400 uppercase pointer-events-none">Time 2:</span>
-              <input type="text" id="stats-input-team-2" oninput="onStatsTeamSearchInput(2)" onfocus="openStatsTeamDropdown(2)" placeholder="Nome, TAG ou Jogador..." class="w-full bg-[#21262d] border border-dark rounded-lg pl-16 pr-7 py-1 text-[11px] font-bold text-white focus:outline-none focus:border-red-500">
-              <span class="absolute right-2.5 text-[10px] text-gray-400 pointer-events-none">🔍</span>
-            </div>
-            <div id="stats-list-team-2" class="hidden absolute left-0 right-0 top-full mt-1 bg-[#161b22] border border-dark rounded-xl shadow-2xl max-h-72 overflow-y-auto custom-scroll z-50 divide-y divide-dark"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Conteúdo Dividido: Lado Time 1 | Centro Disputa pelo MVP | Lado Time 2 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-stretch lg:flex-1 lg:min-h-0" id="container-estatisticas-main"></div>
-
-    </div>
-
     <!-- PAINEL 7: HISTÓRICO DE CONFRONTOS -->
     <div id="section-hist-confrontos" class="space-y-4 w-full hidden">
       
@@ -1078,13 +1026,6 @@
     let selectedTableCompKeys = new Set(['ALL']);
     let tableCompSearchQuery = '';
 
-    // Estado da Aba Estatísticas
-    let statsSelectedTeam1 = localStorage.getItem('gcr6_stats_team1') || '';
-    let statsSelectedTeam2 = localStorage.getItem('gcr6_stats_team2') || '';
-    let selectedStatsCompKeys = new Set(['ALL']);
-    let statsCompSearchQuery = '';
-    let isStatsCompDropdownOpen = false;
-
     let registeredConfrontos = JSON.parse(localStorage.getItem('gcr6_match_history') || '[]');
     let editingMatchId = null;
 
@@ -1109,22 +1050,6 @@
       if (h2hCompWrapper && !h2hCompWrapper.contains(e.target)) {
         isH2HDropdownOpen = false;
         document.getElementById('comp-dropdown-menu')?.classList.add('hidden');
-      }
-
-      const statsDd1 = document.getElementById('stats-dropdown-container-1');
-      if (statsDd1 && !statsDd1.contains(e.target)) {
-        document.getElementById('stats-list-team-1')?.classList.add('hidden');
-      }
-
-      const statsDd2 = document.getElementById('stats-dropdown-container-2');
-      if (statsDd2 && !statsDd2.contains(e.target)) {
-        document.getElementById('stats-list-team-2')?.classList.add('hidden');
-      }
-
-      const statsCompWrapper = document.getElementById('stats-comp-filter-wrapper');
-      if (statsCompWrapper && !statsCompWrapper.contains(e.target)) {
-        isStatsCompDropdownOpen = false;
-        document.getElementById('stats-comp-dropdown-menu')?.classList.add('hidden');
       }
 
       const trTeamWrapper = document.getElementById('transfer-team-filter-wrapper');
@@ -1297,7 +1222,7 @@
     }
 
     function switchMainTab(tabId) {
-      const allTabs = ['times', 'ranking-jogadores', 'composicoes', 'carreira', 'transferencias', 'hist-regioes', 'hist-competicoes', 'hist-campeoes', 'hist-mvps', 'jogadores-titulos', 'jogadores-mvps', 'confronto', 'estatisticas', 'hist-confrontos'];
+      const allTabs = ['times', 'ranking-jogadores', 'composicoes', 'carreira', 'transferencias', 'hist-regioes', 'hist-competicoes', 'hist-campeoes', 'hist-mvps', 'jogadores-titulos', 'jogadores-mvps', 'confronto', 'hist-confrontos'];
       allTabs.forEach(t => {
         const btn = document.getElementById(`nav-${t}`);
         const section = document.getElementById(`section-${t}`);
@@ -1310,27 +1235,8 @@
           section.classList.add('hidden');
         }
       });
-      const hideGlobalRegionBar = ['ranking-jogadores', 'composicoes', 'carreira', 'transferencias', 'hist-competicoes', 'confronto', 'estatisticas', 'hist-confrontos'].includes(tabId);
+      const hideGlobalRegionBar = ['ranking-jogadores', 'composicoes', 'carreira', 'transferencias', 'hist-competicoes', 'confronto', 'hist-confrontos'].includes(tabId);
       document.getElementById('region-filter-bar').style.display = hideGlobalRegionBar ? 'none' : 'flex';
-
-      const bodyEl = document.getElementById('app-body');
-      const wrapEl = document.getElementById('app-wrapper');
-      const headerEl = document.getElementById('main-top-header');
-      if (bodyEl && wrapEl) {
-        if (tabId === 'estatisticas') {
-          bodyEl.className = "p-2 md:px-3 md:py-1.5 w-full min-h-screen lg:h-screen lg:overflow-hidden flex flex-col";
-          wrapEl.className = "w-full space-y-1.5 lg:flex-1 lg:flex lg:flex-col lg:min-h-0";
-          if (headerEl) headerEl.className = "flex flex-col lg:flex-row lg:items-center justify-between gap-2 pb-1.5 border-b border-dark shrink-0";
-        } else {
-          bodyEl.className = "p-3 md:p-5 w-full min-h-screen";
-          wrapEl.className = "w-full space-y-4";
-          if (headerEl) headerEl.className = "flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-dark";
-        }
-      }
-
-      if (tabId === 'estatisticas') {
-        renderEstatisticasTab();
-      }
     }
 
     function getPosBadge(idx) {
@@ -1418,7 +1324,6 @@
       renderSectionJogadoresTitulos();
       renderSectionJogadoresMVPs();
       renderRegisteredMatchesTable();
-      renderEstatisticasTab();
     }
 
     /* =========================================================================
@@ -4102,747 +4007,6 @@
       updateH2HCompDropdownList();
     }
 
-    /* =========================================================================
-       ABA ESTATÍSTICAS (COMPARATIVO ENTRE 2 EQUIPES + MAPAS + TRANSFERÊNCIAS + DISPUTA MVP)
-    ========================================================================= */
-    function setupEstatisticasOptions() {
-      const teamNames = Array.from(new Set(dataListaTimes.map(t => t.name))).sort();
-      if (teamNames.length > 0 && (!statsSelectedTeam1 || !teamNames.some(n => n.toLowerCase() === statsSelectedTeam1.toLowerCase()))) {
-        statsSelectedTeam1 = selectedTeam1 || teamNames[0];
-      }
-      if (teamNames.length > 1 && (!statsSelectedTeam2 || !teamNames.some(n => n.toLowerCase() === statsSelectedTeam2.toLowerCase()))) {
-        statsSelectedTeam2 = selectedTeam2 || teamNames[1];
-      }
-
-      const input1 = document.getElementById('stats-input-team-1');
-      const input2 = document.getElementById('stats-input-team-2');
-      if (input1 && statsSelectedTeam1) input1.value = statsSelectedTeam1;
-      if (input2 && statsSelectedTeam2) input2.value = statsSelectedTeam2;
-
-      renderEstatisticasTab();
-    }
-
-    function openStatsTeamDropdown(teamNum) {
-      const listEl = document.getElementById(`stats-list-team-${teamNum}`);
-      if (listEl) {
-        listEl.classList.remove('hidden');
-        renderStatsTeamDropdownOptions(teamNum);
-      }
-    }
-
-    function onStatsTeamSearchInput(teamNum) {
-      openStatsTeamDropdown(teamNum);
-    }
-
-    function renderStatsTeamDropdownOptions(teamNum) {
-      const inputVal = (document.getElementById(`stats-input-team-${teamNum}`)?.value || '').toLowerCase().trim();
-      const listEl = document.getElementById(`stats-list-team-${teamNum}`);
-      if (!listEl) return;
-
-      const results = [];
-
-      dataListaTimes.forEach(t => {
-        const nameMatch = (t.name || '').toLowerCase().includes(inputVal);
-        const tagMatch = (t.tag || '').toLowerCase().includes(inputVal);
-        const teamPlayers = dataJogadores.filter(j => (j.team || '').toLowerCase().trim() === (t.name || '').toLowerCase().trim());
-        const matchedPlayers = inputVal
-          ? teamPlayers.filter(p => (p.name || '').toLowerCase().includes(inputVal))
-          : [];
-
-        if (!inputVal || nameMatch || tagMatch || matchedPlayers.length > 0) {
-          results.push({
-            team: t,
-            matchedPlayers
-          });
-        }
-      });
-
-      if (results.length === 0) {
-        listEl.innerHTML = `<div class="p-3 text-xs text-gray-500 text-center font-bold">Nenhum time ou jogador encontrado para "${inputVal}"</div>`;
-        return;
-      }
-
-      listEl.innerHTML = results.map(({ team: t, matchedPlayers }) => {
-        const logo = createLogoHtml(t.logo, "w-6 h-6");
-        const safeName = t.name.replace(/'/g, "\'");
-        const leagueName = getLeagueByTeamOrRegion(t.name, t.region);
-        const playerMatchBadge = matchedPlayers.length > 0
-          ? `<div class="mt-1 flex flex-wrap items-center gap-1">
-               <span class="text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded">
-                 👤 Elenco: ${matchedPlayers.map(p => p.name).join(', ')}
-               </span>
-             </div>`
-          : '';
-
-        return `
-          <div onclick="selectTeamForEstatisticas(${teamNum}, '${safeName}')" class="px-3.5 py-2.5 hover:bg-dark-hover flex items-center justify-between cursor-pointer transition gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              ${logo}
-              <div class="min-w-0">
-                <span class="text-xs font-bold text-white block truncate">${t.name}</span>
-                ${playerMatchBadge}
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700">${t.tag || '-'}</span>
-              <span class="text-[10px] font-bold text-blue-400">${t.region || '-'}</span>
-              ${leagueName ? `<span class="text-[10px] font-semibold text-emerald-300">• ${leagueName}</span>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function selectTeamForEstatisticas(teamNum, teamName) {
-      if (teamNum === 1) {
-        statsSelectedTeam1 = teamName;
-        localStorage.setItem('gcr6_stats_team1', teamName);
-        const inp = document.getElementById('stats-input-team-1');
-        if (inp) inp.value = teamName;
-      } else {
-        statsSelectedTeam2 = teamName;
-        localStorage.setItem('gcr6_stats_team2', teamName);
-        const inp = document.getElementById('stats-input-team-2');
-        if (inp) inp.value = teamName;
-      }
-      document.getElementById(`stats-list-team-${teamNum}`)?.classList.add('hidden');
-      renderEstatisticasTab();
-    }
-
-    function getStatsCompPhaseStructure() {
-      const name1 = (statsSelectedTeam1 || '').toLowerCase().trim();
-      const name2 = (statsSelectedTeam2 || '').toLowerCase().trim();
-
-      const relevantMatches = registeredConfrontos.filter(m => {
-        const t1 = (m.team1 || '').toLowerCase().trim();
-        const t2 = (m.team2 || '').toLowerCase().trim();
-        return t1 === name1 || t2 === name1 || t1 === name2 || t2 === name2;
-      });
-
-      const sourceMatches = relevantMatches.length > 0 ? relevantMatches : registeredConfrontos;
-      const compPhaseMap = {};
-
-      sourceMatches.forEach(m => {
-        const { comp, phase } = getMatchCompAndPhase(m);
-        if (!compPhaseMap[comp]) compPhaseMap[comp] = new Set();
-        compPhaseMap[comp].add(phase);
-      });
-
-      const allKeys = [];
-      Object.keys(compPhaseMap).sort().forEach(comp => {
-        Array.from(compPhaseMap[comp]).sort().forEach(phase => {
-          allKeys.push(`${comp}::${phase}`);
-        });
-      });
-
-      return { compPhaseMap, allKeys };
-    }
-
-    function toggleStatsCompDropdown() {
-      isStatsCompDropdownOpen = !isStatsCompDropdownOpen;
-      const menu = document.getElementById('stats-comp-dropdown-menu');
-      if (menu) {
-        menu.classList.toggle('hidden', !isStatsCompDropdownOpen);
-        if (isStatsCompDropdownOpen) {
-          const searchInput = document.getElementById('input-search-stats-comp');
-          if (searchInput) {
-            searchInput.value = statsCompSearchQuery;
-            setTimeout(() => searchInput.focus(), 10);
-          }
-          renderStatsCompDropdownList();
-        }
-      }
-    }
-
-    function onStatsCompSearchInput(val) {
-      statsCompSearchQuery = val;
-      renderStatsCompDropdownList();
-    }
-
-    function toggleStatsCompGroup(compName) {
-      const { allKeys } = getStatsCompPhaseStructure();
-      const compPrefix = `${compName}::`;
-      const compKeys = allKeys.filter(k => k.startsWith(compPrefix));
-      const isAllGlobal = selectedStatsCompKeys.has('ALL');
-
-      if (isAllGlobal) {
-        selectedStatsCompKeys = new Set(allKeys.filter(k => !k.startsWith(compPrefix)));
-      } else {
-        const allCompSelected = compKeys.every(k => selectedStatsCompKeys.has(k));
-        if (allCompSelected) {
-          compKeys.forEach(k => selectedStatsCompKeys.delete(k));
-        } else {
-          compKeys.forEach(k => selectedStatsCompKeys.add(k));
-        }
-        if (allKeys.length > 0 && selectedStatsCompKeys.size === allKeys.length) {
-          selectedStatsCompKeys = new Set(['ALL']);
-        }
-      }
-      isStatsCompDropdownOpen = true;
-      renderStatsCompDropdownList();
-      renderEstatisticasTab();
-    }
-
-    function toggleStatsCompKeySelection(key) {
-      const { allKeys } = getStatsCompPhaseStructure();
-      if (key === 'ALL') {
-        if (selectedStatsCompKeys.has('ALL')) {
-          selectedStatsCompKeys.clear();
-        } else {
-          selectedStatsCompKeys = new Set(['ALL']);
-        }
-      } else {
-        if (selectedStatsCompKeys.has('ALL')) {
-          selectedStatsCompKeys = new Set(allKeys);
-        }
-
-        if (selectedStatsCompKeys.has(key)) {
-          selectedStatsCompKeys.delete(key);
-        } else {
-          selectedStatsCompKeys.add(key);
-        }
-
-        if (allKeys.length > 0 && selectedStatsCompKeys.size === allKeys.length) {
-          selectedStatsCompKeys = new Set(['ALL']);
-        }
-      }
-      isStatsCompDropdownOpen = true;
-      renderStatsCompDropdownList();
-      renderEstatisticasTab();
-    }
-
-    function renderStatsCompDropdownList() {
-      const container = document.getElementById('stats-comp-list-container');
-      const label = document.getElementById('label-stats-comp-filter');
-      if (!container || !label) return;
-
-      const { compPhaseMap, allKeys } = getStatsCompPhaseStructure();
-      const isAllSelected = selectedStatsCompKeys.has('ALL');
-
-      if (isAllSelected) {
-        label.textContent = 'Competições / Fases (Todas)';
-      } else {
-        const validSelectedCount = allKeys.filter(k => selectedStatsCompKeys.has(k)).length;
-        label.textContent = `Competições / Fases (${validSelectedCount}/${allKeys.length})`;
-      }
-
-      const q = statsCompSearchQuery.toLowerCase().trim();
-
-      let html = `
-        <label class="flex items-center gap-2 text-xs font-extrabold text-blue-400 bg-[#1f242d] p-2 rounded-lg cursor-pointer border border-blue-500/30">
-          <input type="checkbox" ${isAllSelected ? 'checked' : ''} onchange="toggleStatsCompKeySelection('ALL')" class="rounded accent-blue-600">
-          <span>Selecionar Todas as Competições e Fases</span>
-        </label>
-        <div class="space-y-2">
-      `;
-
-      let hasAnyResult = false;
-
-      Object.keys(compPhaseMap).sort().forEach(comp => {
-        const phases = Array.from(compPhaseMap[comp]).sort();
-        const compMatchesSearch = !q || comp.toLowerCase().includes(q);
-        const matchingPhases = compMatchesSearch ? phases : phases.filter(p => p.toLowerCase().includes(q));
-
-        if (matchingPhases.length > 0) {
-          hasAnyResult = true;
-          const compKeys = phases.map(p => `${comp}::${p}`);
-          const isCompChecked = isAllSelected || (compKeys.length > 0 && compKeys.every(k => selectedStatsCompKeys.has(k)));
-          const safeComp = comp.replace(/'/g, "\'");
-
-          html += `
-            <div class="bg-[#1f242d]/60 border border-dark p-2 rounded-lg space-y-1.5">
-              <label class="flex items-center gap-2 text-xs font-extrabold text-white cursor-pointer hover:text-blue-300">
-                <input type="checkbox" ${isCompChecked ? 'checked' : ''} onchange="toggleStatsCompGroup('${safeComp}')" class="rounded accent-blue-600">
-                <span>🏆 ${comp}</span>
-              </label>
-              <div class="pl-5 space-y-1 border-l border-dark/80 ml-1.5">
-          `;
-
-          matchingPhases.forEach(phase => {
-            const key = `${comp}::${phase}`;
-            const isChecked = isAllSelected || selectedStatsCompKeys.has(key);
-            const safeKey = key.replace(/'/g, "\'");
-
-            html += `
-              <label class="flex items-center gap-2 text-[11px] font-semibold text-gray-300 hover:text-white cursor-pointer">
-                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleStatsCompKeySelection('${safeKey}')" class="rounded accent-blue-600">
-                <span>${phase}</span>
-              </label>
-            `;
-          });
-
-          html += `</div></div>`;
-        }
-      });
-
-      if (!hasAnyResult) {
-        html += `<div class="p-3 text-center text-xs text-gray-500">Nenhuma competição ou fase encontrada.</div>`;
-      }
-
-      html += `</div>`;
-      container.innerHTML = html;
-    }
-
-    function evaluateTeamMapResult(mp, teamObj, oppName) {
-      const winText = (mp.winner || '').trim();
-      if (!winText || winText === '-') return 'UNKNOWN';
-      const winLower = winText.toLowerCase();
-
-      if (/empate/i.test(winLower)) return 'DRAW';
-
-      const teamName = (teamObj.name || '').toLowerCase().trim();
-      const teamTag = (teamObj.tag && teamObj.tag !== '-' ? teamObj.tag : '').toLowerCase().trim();
-      const oppObj = getTeamInfoByName(oppName);
-      const oppFullName = (oppObj ? oppObj.name : (oppName || '')).toLowerCase().trim();
-      const oppTag = (oppObj && oppObj.tag && oppObj.tag !== '-' ? oppObj.tag : '').toLowerCase().trim();
-
-      const findPos = (str, needle) => {
-        if (!needle || needle.length < 2) return -1;
-        const rx = new RegExp(`(?:^|\b)${escapeRegExp(needle)}(?:$|\b)`, 'i');
-        const m = rx.exec(str);
-        return m ? m.index : -1;
-      };
-
-      const posTeamName = findPos(winText, teamName);
-      const posTeamTag = findPos(winText, teamTag);
-      const posTeam = posTeamName !== -1 ? posTeamName : posTeamTag;
-
-      const posOppName = findPos(winText, oppFullName);
-      const posOppTag = findPos(winText, oppTag);
-      const posOpp = posOppName !== -1 ? posOppName : posOppTag;
-
-      const scoreMatch = winText.match(/(\d+)\s*[xX:-]\s*(\d+)/);
-      if (scoreMatch && posTeam !== -1 && posOpp !== -1) {
-        const sA = parseInt(scoreMatch[1], 10);
-        const sB = parseInt(scoreMatch[2], 10);
-        if (sA === sB) return 'DRAW';
-        if (posTeam < posOpp) return sA > sB ? 'WIN' : 'LOSS';
-        return sB > sA ? 'WIN' : 'LOSS';
-      }
-
-      if (posTeam !== -1 && posOpp === -1) return 'WIN';
-      if (posOpp !== -1 && posTeam === -1) return 'LOSS';
-
-      if (scoreMatch && posTeam !== -1) {
-        const sA = parseInt(scoreMatch[1], 10);
-        const sB = parseInt(scoreMatch[2], 10);
-        if (sA === sB) return 'DRAW';
-        return sA > sB ? 'WIN' : 'LOSS';
-      }
-
-      return 'UNKNOWN';
-    }
-
-    function computeTeamDetailedStats(teamObj, filteredMatches) {
-      const tNorm = (teamObj.name || '').toLowerCase().trim();
-      const tCanonNorm = resolveCanonicalTeam(teamObj.name || '').name.toLowerCase().trim();
-      const matchesTeam = (raw) => {
-        const n = (raw || '').toLowerCase().trim();
-        if (!n) return false;
-        if (n === tNorm || (tCanonNorm && n === tCanonNorm)) return true;
-        const c = resolveCanonicalTeam(raw).name.toLowerCase().trim();
-        return c === tNorm || (tCanonNorm && c === tCanonNorm);
-      };
-
-      const teamMatches = filteredMatches.filter(m => matchesTeam(m.team1) || matchesTeam(m.team2));
-
-      let wins = 0;
-      let losses = 0;
-      let draws = 0;
-      const mapsMap = {};
-
-      teamMatches.forEach(m => {
-        const isFirst = matchesTeam(m.team1);
-        const s1 = parseInt(m.score1, 10) || 0;
-        const s2 = parseInt(m.score2, 10) || 0;
-        const oppName = isFirst ? m.team2 : m.team1;
-
-        if (s1 === s2) {
-          draws += 1;
-        } else if ((isFirst && s1 > s2) || (!isFirst && s2 > s1)) {
-          wins += 1;
-        } else {
-          losses += 1;
-        }
-
-        if (m.maps && Array.isArray(m.maps)) {
-          m.maps.forEach(mp => {
-            const locName = (mp.location || 'Local Não Especificado').trim();
-            if (!mapsMap[locName]) {
-              mapsMap[locName] = { location: locName, played: 0, wins: 0, losses: 0, draws: 0 };
-            }
-            mapsMap[locName].played += 1;
-
-            const outcome = evaluateTeamMapResult(mp, teamObj, oppName);
-            if (outcome === 'WIN') mapsMap[locName].wins += 1;
-            else if (outcome === 'LOSS') mapsMap[locName].losses += 1;
-            else if (outcome === 'DRAW') mapsMap[locName].draws += 1;
-          });
-        }
-      });
-
-      const totalGames = wins + losses + draws;
-      const winPct = totalGames > 0 ? ((wins / totalGames) * 100).toFixed(1) : '0.0';
-      const lossPct = totalGames > 0 ? ((losses / totalGames) * 100).toFixed(1) : '0.0';
-      const drawPct = totalGames > 0 ? ((draws / totalGames) * 100).toFixed(1) : '0.0';
-
-      // Ordenar mapas do melhor para o pior (% de vitórias, saldo V-D, vitórias, jogados)
-      const sortedMaps = Object.values(mapsMap).map(mp => {
-        const winRate = mp.played > 0 ? (mp.wins / mp.played) * 100 : 0;
-        return { ...mp, winRate };
-      }).sort((a, b) => {
-        if (Math.abs(b.winRate - a.winRate) > 0.01) return b.winRate - a.winRate;
-        const diffA = a.wins - a.losses;
-        const diffB = b.wins - b.losses;
-        if (diffB !== diffA) return diffB - diffA;
-        if (b.wins !== a.wins) return b.wins - a.wins;
-        if (b.played !== a.played) return b.played - a.played;
-        return a.location.localeCompare(b.location);
-      });
-
-      // Transferências Recentes: somente da última janela (ou janela de corte ativa) para frente
-      // Ordenado estritamente com jogadores que "Chegou" primeiro e depois jogadores que "Saiu"
-      const { activeWindows } = getRookieQualificationInfo();
-      const allTransfers = getEffectiveTransfersList();
-      const recentTransfers = allTransfers
-        .filter(tr => {
-          const isTo = matchesTeam(tr.toTeam);
-          const isFrom = matchesTeam(tr.fromTeam);
-          if (!isTo && !isFrom) return false;
-          if (activeWindows && activeWindows.size > 0) {
-            return activeWindows.has((tr.window || '').trim());
-          }
-          return true;
-        })
-        .map(tr => ({
-          ...tr,
-          _isIncoming: matchesTeam(tr.toTeam)
-        }))
-        .sort((a, b) => {
-          const aIncoming = a._isIncoming ? 0 : 1;
-          const bIncoming = b._isIncoming ? 0 : 1;
-          if (aIncoming !== bIncoming) return aIncoming - bIncoming;
-          return b.rowIndex - a.rowIndex;
-        });
-
-      return {
-        totalGames,
-        wins,
-        losses,
-        draws,
-        winPct,
-        lossPct,
-        drawPct,
-        sortedMaps,
-        recentTransfers
-      };
-    }
-
-    function renderTeamOriginBadgeHtml(rawTeamName, fallbackLogo = '') {
-      const cleaned = (rawTeamName || '').trim();
-      if (!cleaned || /^sem\s*time$/i.test(cleaned)) {
-        return `<span class="text-[10px] font-bold text-gray-400 italic">Sem Time</span>`;
-      }
-      const info = getTeamInfoByName(cleaned);
-      const logoUrl = fallbackLogo || (info ? info.logo : '');
-      const tagText = info && info.tag && info.tag !== '-'
-        ? info.tag.toUpperCase()
-        : cleaned.slice(0, 4).toUpperCase();
-      const fullTitle = info ? info.name : cleaned;
-
-      return `
-        <span class="inline-flex items-center gap-1 bg-[#161b22] border border-dark px-1.5 py-0.5 rounded" title="${fullTitle}">
-          ${createLogoHtml(logoUrl, "w-3 h-3")}
-          <span class="text-[10px] font-mono font-extrabold text-gray-200">${tagText}</span>
-        </span>
-      `;
-    }
-
-    function buildTeamStatsSideHtml(team, players, stats, accentColor, borderAccent) {
-      const logo = createLogoHtml(team.logo, "w-7 h-7");
-      const leagueName = getLeagueByTeamOrRegion(team.name, team.region);
-      const teamStarsBadge = getTeamStarsBadgeHtml(team.name, true);
-
-      // Grade Compacta de Mapas / Locais SEM SCROLL (2 ou 3 colunas para caber 100% visível na tela)
-      const mapsGridCols = stats.sortedMaps.length > 8 ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2';
-      let mapsGridHtml = '';
-      if (stats.sortedMaps.length === 0) {
-        mapsGridHtml = `<div class="col-span-full p-2 text-center text-[11px] text-gray-500 bg-[#161b22] border border-dark rounded-lg">Nenhum mapa/local registrado nos confrontos filtrados.</div>`;
-      } else {
-        mapsGridHtml = stats.sortedMaps.map((mp, idx) => {
-          const rankBadge = idx === 0
-            ? `<span class="text-[9px] font-black px-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0" title="Melhor Mapa">1º</span>`
-            : (idx === stats.sortedMaps.length - 1 && stats.sortedMaps.length > 1
-              ? `<span class="text-[9px] font-black px-1 rounded bg-red-500/15 text-red-300 border border-red-500/30 shrink-0" title="Pior Mapa">${idx + 1}º</span>`
-              : `<span class="text-[9px] font-mono font-bold text-gray-400 w-4 text-center shrink-0">${idx + 1}º</span>`);
-
-          const rateColor = mp.winRate >= 60 ? 'text-emerald-400' : (mp.winRate >= 40 ? 'text-amber-300' : 'text-red-400');
-
-          return `
-            <div class="bg-[#161b22] border border-dark hover:border-gray-600 transition rounded-md px-2 py-1 flex items-center justify-between gap-1 min-w-0" title="${mp.location}: ${mp.played}J • ${mp.wins}V / ${mp.losses}D (${mp.winRate.toFixed(0)}%)">
-              <div class="flex items-center gap-1 min-w-0">
-                ${rankBadge}
-                <span class="text-[11px] font-extrabold text-white truncate">${mp.location}</span>
-              </div>
-              <div class="flex items-center gap-1 shrink-0 font-mono text-[10px]">
-                <span class="text-gray-400 font-bold" title="Jogados">${mp.played}J</span>
-                <span class="text-emerald-400 font-extrabold" title="Vitórias">${mp.wins}V</span>
-                <span class="text-red-400 font-extrabold" title="Derrotas">${mp.losses}D</span>
-                <span class="font-black ${rateColor} w-7 text-right">${mp.winRate.toFixed(0)}%</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // Transferências Recentes (Última janela pra frente: Chegou primeiro, Saiu depois) — 100% visível sem scroll
-      const transfersGridCols = stats.recentTransfers.length > 6 ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2';
-      let transfersHtml = '';
-      if (stats.recentTransfers.length === 0) {
-        transfersHtml = `<div class="col-span-full p-2 text-center text-[11px] text-gray-500 bg-[#161b22] border border-dark rounded-lg">Nenhuma movimentação na última janela para esta equipe.</div>`;
-      } else {
-        transfersHtml = stats.recentTransfers.map(tr => {
-          const isIncoming = tr._isIncoming;
-          const directionBadge = isIncoming
-            ? `<span class="text-[9px] font-black uppercase px-1.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">Chegou</span>`
-            : `<span class="text-[9px] font-black uppercase px-1.5 rounded bg-red-500/20 text-red-300 border border-red-500/30 shrink-0">Saiu</span>`;
-
-          const clubLabel = isIncoming ? 'De:' : 'Para:';
-          const clubBadgeHtml = isIncoming
-            ? renderTeamOriginBadgeHtml(tr.fromTeam, tr.fromLogo)
-            : renderTeamOriginBadgeHtml(tr.toTeam, tr.toLogo);
-
-          return `
-            <div class="bg-[#161b22] border border-dark hover:border-gray-700 transition rounded-md px-2 py-1 flex items-center justify-between gap-1.5 min-w-0">
-              <div class="flex items-center gap-1 min-w-0">
-                ${directionBadge}
-                <span class="text-[11px] font-extrabold ${getPlayerNameColorClass(tr.player)} truncate">${tr.player}</span>
-                ${getPlayerStarsBadgeHtml(tr.player, true)}
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <span class="text-[9px] text-gray-500">${clubLabel}</span>
-                ${clubBadgeHtml}
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      return `
-        <div class="bg-dark-card border-2 ${borderAccent} rounded-xl overflow-hidden shadow-xl flex flex-col w-full h-full justify-between">
-          <div class="flex flex-col min-h-0">
-            <!-- Cabeçalho Compacto do Time -->
-            <div class="bg-[#1f242d] px-3 py-1.5 border-b border-dark flex items-center justify-between gap-2 shrink-0">
-              <div class="flex items-center gap-2 min-w-0">
-                ${logo}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <h3 class="text-sm font-extrabold text-white truncate">${team.name}</h3>
-                    ${teamStarsBadge}
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1 mt-0.5">
-                    <span class="text-[9px] font-mono font-bold px-1.5 rounded bg-gray-800 text-gray-200 border border-gray-700">${team.tag || '-'}</span>
-                    <span class="text-[9px] font-bold px-1.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">${team.region || '-'}</span>
-                    ${leagueName ? `<span class="text-[9px] font-bold px-1.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">🏆 ${leagueName}</span>` : ''}
-                  </div>
-                </div>
-              </div>
-              <div class="text-right bg-[#161b22] px-2 py-0.5 rounded-lg border border-dark shrink-0">
-                <span class="block text-[8px] uppercase font-bold text-gray-400 leading-none">Jogos</span>
-                <span class="text-sm font-black ${accentColor} font-mono leading-tight">${stats.totalGames}</span>
-              </div>
-            </div>
-
-            <div class="p-2 space-y-2">
-              <!-- Desempenho Geral Compacto (V / E / D) -->
-              <div class="space-y-1">
-                <div class="grid grid-cols-3 gap-1.5 text-center">
-                  <div class="bg-emerald-500/15 border border-emerald-500/30 rounded-md px-2 py-0.5 flex items-center justify-between">
-                    <span class="text-[9px] font-bold text-emerald-400 uppercase">Vitórias</span>
-                    <div class="text-right font-mono leading-none">
-                      <span class="text-xs font-black text-white">${stats.wins}</span>
-                      <span class="text-[9px] font-extrabold text-emerald-300 ml-0.5">(${stats.winPct}%)</span>
-                    </div>
-                  </div>
-                  <div class="bg-amber-500/15 border border-amber-500/30 rounded-md px-2 py-0.5 flex items-center justify-between">
-                    <span class="text-[9px] font-bold text-amber-400 uppercase">Empates</span>
-                    <div class="text-right font-mono leading-none">
-                      <span class="text-xs font-black text-white">${stats.draws}</span>
-                      <span class="text-[9px] font-extrabold text-amber-300 ml-0.5">(${stats.drawPct}%)</span>
-                    </div>
-                  </div>
-                  <div class="bg-red-500/15 border border-red-500/30 rounded-md px-2 py-0.5 flex items-center justify-between">
-                    <span class="text-[9px] font-bold text-red-400 uppercase">Derrotas</span>
-                    <div class="text-right font-mono leading-none">
-                      <span class="text-xs font-black text-white">${stats.losses}</span>
-                      <span class="text-[9px] font-extrabold text-red-300 ml-0.5">(${stats.lossPct}%)</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="w-full h-1 bg-[#161b22] rounded-full overflow-hidden flex border border-dark/60">
-                  <div style="width: ${stats.totalGames > 0 ? stats.winPct : 0}%" class="bg-emerald-500 h-full transition-all" title="Vitórias: ${stats.winPct}%"></div>
-                  <div style="width: ${stats.totalGames > 0 ? stats.drawPct : 0}%" class="bg-amber-400 h-full transition-all" title="Empates: ${stats.drawPct}%"></div>
-                  <div style="width: ${stats.totalGames > 0 ? stats.lossPct : 0}%" class="bg-red-500 h-full transition-all" title="Derrotas: ${stats.lossPct}%"></div>
-                </div>
-              </div>
-
-              <!-- Informações Importantes: Mapas / Locais (Melhor -> Pior) Totalmente Visível Sem Scroll -->
-              <div class="space-y-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1">
-                    <span>🗺️</span> Mapas / Locais (Melhor → Pior)
-                  </span>
-                  <span class="text-[10px] font-mono text-gray-400">${stats.sortedMaps.length} ${stats.sortedMaps.length === 1 ? 'mapa' : 'mapas'}</span>
-                </div>
-                <div class="grid ${mapsGridCols} gap-1">
-                  ${mapsGridHtml}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Transferências Recentes (Última Janela pra Frente: Chegou -> Saiu) -->
-          <div class="px-2 pb-2 pt-1.5 border-t border-dark/60 space-y-1 shrink-0">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1">
-                <span>🔄</span> Transferências Recentes (Última Janela+)
-              </span>
-              <span class="text-[10px] font-mono text-gray-400">${stats.recentTransfers.length}</span>
-            </div>
-            <div class="grid ${transfersGridCols} gap-1">
-              ${transfersHtml}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderEstatisticasTab() {
-      const container = document.getElementById('container-estatisticas-main');
-      if (!container) return;
-
-      renderStatsCompDropdownList();
-
-      const name1 = statsSelectedTeam1 || (dataListaTimes[0] ? dataListaTimes[0].name : '');
-      const name2 = statsSelectedTeam2 || (dataListaTimes[1] ? dataListaTimes[1].name : '');
-
-      const team1 = dataListaTimes.find(t => t.name.toLowerCase().trim() === (name1 || '').toLowerCase().trim())
-        || { name: name1 || 'Time 1', logo: '', tag: '-', region: '-', titles: 0, starPlayer: '' };
-      const team2 = dataListaTimes.find(t => t.name.toLowerCase().trim() === (name2 || '').toLowerCase().trim())
-        || { name: name2 || 'Time 2', logo: '', tag: '-', region: '-', titles: 0, starPlayer: '' };
-
-      const players1 = dataJogadores.filter(j => (j.team || '').toLowerCase().trim() === (team1.name || '').toLowerCase().trim());
-      const players2 = dataJogadores.filter(j => (j.team || '').toLowerCase().trim() === (team2.name || '').toLowerCase().trim());
-
-      // Filtrar partidas do Histórico de Confrontos por Competição e Fase
-      const isAllSelected = selectedStatsCompKeys.has('ALL');
-      const filteredMatches = isAllSelected
-        ? registeredConfrontos
-        : registeredConfrontos.filter(m => {
-            const { comp, phase } = getMatchCompAndPhase(m);
-            return selectedStatsCompKeys.has(`${comp}::${phase}`);
-          });
-
-      const stats1 = computeTeamDetailedStats(team1, filteredMatches);
-      const stats2 = computeTeamDetailedStats(team2, filteredMatches);
-
-      // Disputa pelo MVP: jogadores de ambas as composições ordenados por MVPs de Rodada (Jogador Estrela) no Histórico de Confrontos (respeitando o filtro)
-      const mvpCountByPlayerNorm = {};
-      filteredMatches.forEach(m => {
-        if (m.mvp && m.mvp.trim()) {
-          const pNorm = m.mvp.trim().toLowerCase();
-          mvpCountByPlayerNorm[pNorm] = (mvpCountByPlayerNorm[pNorm] || 0) + 1;
-        }
-      });
-
-      const combinedRoster = [];
-      const seenPlayers = new Set();
-
-      players1.forEach(p => {
-        const key = (p.name || '').toLowerCase().trim();
-        if (key && !seenPlayers.has(key)) {
-          seenPlayers.add(key);
-          combinedRoster.push({
-            name: p.name,
-            team: team1,
-            side: 1,
-            roundMvps: mvpCountByPlayerNorm[key] || 0
-          });
-        }
-      });
-
-      players2.forEach(p => {
-        const key = (p.name || '').toLowerCase().trim();
-        if (key && !seenPlayers.has(key)) {
-          seenPlayers.add(key);
-          combinedRoster.push({
-            name: p.name,
-            team: team2,
-            side: 2,
-            roundMvps: mvpCountByPlayerNorm[key] || 0
-          });
-        }
-      });
-
-      combinedRoster.sort((a, b) => {
-        if (b.roundMvps !== a.roundMvps) return b.roundMvps - a.roundMvps;
-        return a.name.localeCompare(b.name);
-      });
-
-      const compactMvpRow = combinedRoster.length > 10 ? 'py-0.5 px-1.5' : 'py-1 px-2';
-      let mvpRaceHtml = '';
-      if (combinedRoster.length === 0) {
-        mvpRaceHtml = `<div class="p-2.5 text-center text-xs text-gray-500">Sem jogadores nas composições selecionadas.</div>`;
-      } else {
-        mvpRaceHtml = combinedRoster.map((item, idx) => {
-          const isLeader = idx === 0 && item.roundMvps > 0;
-          const borderSide = item.side === 1 ? 'border-l-2 border-l-blue-500' : 'border-l-2 border-l-red-500';
-          const bgHighlight = isLeader
-            ? 'bg-yellow-500/15 border border-yellow-500/40'
-            : 'bg-[#161b22] border border-dark';
-          const badgeCountStyle = item.roundMvps > 0
-            ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/40'
-            : 'bg-gray-800 text-gray-400 border border-gray-700';
-
-          return `
-            <div class="${bgHighlight} ${borderSide} rounded-md ${compactMvpRow} flex items-center justify-between gap-1">
-              <div class="flex items-center gap-1 min-w-0">
-                <span class="text-[10px] font-mono font-black ${isLeader ? 'text-yellow-400' : 'text-gray-500'} w-4 shrink-0">${idx + 1}º</span>
-                ${createLogoHtml(item.team.logo, "w-3.5 h-3.5")}
-                <span class="text-[11px] font-extrabold ${getPlayerNameColorClass(item.name)} truncate" title="${item.name} (${getShortTeamTag(item.team)})">${item.name}</span>
-              </div>
-              <span class="text-[10px] font-mono font-black px-1.5 rounded shrink-0 ${badgeCountStyle}">
-                ${item.roundMvps}x
-              </span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const side1Html = buildTeamStatsSideHtml(team1, players1, stats1, 'text-blue-400', 'border-blue-500/60');
-      const side2Html = buildTeamStatsSideHtml(team2, players2, stats2, 'text-red-400', 'border-red-500/60');
-
-      const centerMvpHtml = `
-        <div class="bg-dark-card border-2 border-yellow-500/40 rounded-xl p-2 shadow-xl flex flex-col justify-between w-full h-full">
-          <div class="border-b border-dark pb-1 text-center shrink-0">
-            <span class="text-[11px] font-black text-yellow-400 uppercase tracking-wider flex items-center justify-center gap-1">
-              <span>⭐</span> Disputa pelo MVP
-            </span>
-            <span class="text-[9px] text-gray-400 block leading-tight">MVPs de Rodada</span>
-          </div>
-          <div class="space-y-1 my-auto pt-1">
-            ${mvpRaceHtml}
-          </div>
-        </div>
-      `;
-
-      container.innerHTML = `
-        <div class="lg:col-span-5 lg:min-h-0">${side1Html}</div>
-        <div class="lg:col-span-2 lg:min-h-0">${centerMvpHtml}</div>
-        <div class="lg:col-span-5 lg:min-h-0">${side2Html}</div>
-      `;
-    }
-
     function toggleH2HCompGroup(compName, allAvailableKeys = []) {
       const compPrefix = `${compName}::`;
       const compKeys = allAvailableKeys.filter(k => k.startsWith(compPrefix));
@@ -5931,7 +5095,6 @@
       cancelMatchEdit();
       renderRegisteredMatchesTable();
       renderConfronto();
-      renderEstatisticasTab();
       updateRegisteredMapsDatalist();
     }
 
@@ -6125,7 +5288,6 @@
         scheduleCloudSave('matches');
         renderRegisteredMatchesTable();
         renderConfronto();
-        renderEstatisticasTab();
         updateRegisteredMapsDatalist();
       }
     }
@@ -6137,7 +5299,6 @@
         scheduleCloudSave('matches');
         renderRegisteredMatchesTable();
         renderConfronto();
-        renderEstatisticasTab();
         updateRegisteredMapsDatalist();
       }
     }
@@ -6596,7 +5757,6 @@
       renderAllSections();
       setupCompetitionOptions();
       setupConfrontoOptions();
-      setupEstatisticasOptions();
       updateMvpPlayerDropdown();
       updateRegisteredMapsDatalist();
     }
