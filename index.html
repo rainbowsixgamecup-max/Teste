@@ -84,6 +84,9 @@
         <button id="nav-confronto" onclick="switchMainTab('confronto')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition whitespace-nowrap text-gray-400 hover:text-white">
           ⚔️ Confronto
         </button>
+        <button id="nav-estatistica" onclick="switchMainTab('estatistica')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition whitespace-nowrap text-gray-400 hover:text-white">
+          📊 Estatística
+        </button>
         <button id="nav-hist-confrontos" onclick="switchMainTab('hist-confrontos')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition whitespace-nowrap text-gray-400 hover:text-white">
           📜 Histórico de Confrontos
         </button>
@@ -657,6 +660,57 @@
       </div>
     </div>
 
+    <!-- PAINEL ESTATÍSTICA (DIVIDIDO AO MEIO, RESPONSIVO E SEM SCROLL NA TELA) -->
+    <div id="section-estatistica" class="w-full hidden lg:h-[calc(100vh-106px)] flex flex-col gap-2.5 overflow-hidden">
+      
+      <!-- Barra Superior Compacta: Pesquisa Time 1 | Filtro Competições/Fases | Pesquisa Time 2 -->
+      <div class="bg-dark-card border border-dark rounded-xl px-3 py-2 shadow-xl shrink-0">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
+          
+          <!-- Pesquisa Time 1 (Nome, TAG ou Jogador) -->
+          <div class="lg:col-span-4 relative" id="stats-dropdown-container-1">
+            <div class="relative">
+              <span class="absolute left-2.5 top-1 text-[9px] font-black text-blue-400 uppercase pointer-events-none">Time 1 (Nome, TAG ou Jogador)</span>
+              <input type="text" id="stats-input-team-1" oninput="onStatsTeamSearchInput(1)" onfocus="openStatsTeamDropdown(1)" placeholder="Pesquisar time, TAG ou jogador..." autocomplete="off" class="w-full bg-[#21262d] border border-dark rounded-lg pl-2.5 pr-7 pt-4 pb-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500">
+              <span class="absolute right-2.5 top-2.5 text-xs text-gray-400 pointer-events-none">🔍</span>
+            </div>
+            <div id="stats-list-team-1" class="hidden absolute left-0 right-0 top-full mt-1 bg-[#161b22] border border-dark rounded-xl shadow-2xl max-h-64 overflow-y-auto custom-scroll z-50 divide-y divide-dark"></div>
+          </div>
+
+          <!-- Filtro Central de Competições e Fases -->
+          <div class="lg:col-span-4 relative" id="stats-comp-filter-wrapper">
+            <button type="button" onclick="toggleStatsCompDropdown()" class="w-full bg-[#21262d] border border-dark hover:border-blue-500/60 rounded-lg px-3 py-2 text-xs font-bold text-white flex items-center justify-between gap-2 shadow-sm transition">
+              <span class="flex items-center gap-1.5 truncate">
+                <span>🎯</span>
+                <span id="label-stats-comp-filter" class="truncate">Competições / Fases (Todas)</span>
+              </span>
+              <span class="text-[10px] text-gray-400 shrink-0">▼</span>
+            </button>
+
+            <div id="dropdown-stats-comp-filter" class="hidden absolute left-0 right-0 top-full mt-1 bg-[#161b22] border border-dark rounded-xl shadow-2xl p-2.5 z-50 space-y-2 max-h-72 overflow-y-auto custom-scroll">
+              <input type="text" id="input-search-stats-comp" oninput="onStatsCompSearchInput(this.value)" placeholder="Pesquisar competição ou fase..." class="w-full bg-[#21262d] border border-dark rounded-lg px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500">
+              <div id="container-stats-comp-options" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Pesquisa Time 2 (Nome, TAG ou Jogador) -->
+          <div class="lg:col-span-4 relative" id="stats-dropdown-container-2">
+            <div class="relative">
+              <span class="absolute left-2.5 top-1 text-[9px] font-black text-red-400 uppercase pointer-events-none">Time 2 (Nome, TAG ou Jogador)</span>
+              <input type="text" id="stats-input-team-2" oninput="onStatsTeamSearchInput(2)" onfocus="openStatsTeamDropdown(2)" placeholder="Pesquisar time, TAG ou jogador..." autocomplete="off" class="w-full bg-[#21262d] border border-dark rounded-lg pl-2.5 pr-7 pt-4 pb-1 text-xs font-bold text-white focus:outline-none focus:border-red-500">
+              <span class="absolute right-2.5 top-2.5 text-xs text-gray-400 pointer-events-none">🔍</span>
+            </div>
+            <div id="stats-list-team-2" class="hidden absolute left-0 right-0 top-full mt-1 bg-[#161b22] border border-dark rounded-xl shadow-2xl max-h-64 overflow-y-auto custom-scroll z-50 divide-y divide-dark"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Área Principal Dividida ao Meio com Disputa pelo MVP entre os dois lados -->
+      <div id="container-estatistica-body" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 overflow-hidden"></div>
+
+    </div>
+
     <!-- PAINEL 7: HISTÓRICO DE CONFRONTOS -->
     <div id="section-hist-confrontos" class="space-y-4 w-full hidden">
       
@@ -1016,6 +1070,12 @@
 
     let selectedTeam1 = localStorage.getItem('gcr6_selected_team1') || '';
     let selectedTeam2 = localStorage.getItem('gcr6_selected_team2') || '';
+
+    // Estado da Aba Estatística
+    let selectedStatsTeam1 = localStorage.getItem('gcr6_stats_team1') || '';
+    let selectedStatsTeam2 = localStorage.getItem('gcr6_stats_team2') || '';
+    let selectedStatsCompKeys = new Set(['ALL']);
+    let statsCompSearchQuery = '';
     
     // Estado do Filtro de Competições / Fases da aba Confronto (H2H)
     let selectedH2HKeys = new Set(['ALL']);
@@ -1065,6 +1125,21 @@
       const rookieWrapper = document.getElementById('rookie-cutoff-wrapper');
       if (rookieWrapper && !rookieWrapper.contains(e.target)) {
         document.getElementById('dropdown-rookie-cutoff')?.classList.add('hidden');
+      }
+
+      const statsDd1 = document.getElementById('stats-dropdown-container-1');
+      if (statsDd1 && !statsDd1.contains(e.target)) {
+        document.getElementById('stats-list-team-1')?.classList.add('hidden');
+      }
+
+      const statsDd2 = document.getElementById('stats-dropdown-container-2');
+      if (statsDd2 && !statsDd2.contains(e.target)) {
+        document.getElementById('stats-list-team-2')?.classList.add('hidden');
+      }
+
+      const statsCompWrapper = document.getElementById('stats-comp-filter-wrapper');
+      if (statsCompWrapper && !statsCompWrapper.contains(e.target)) {
+        document.getElementById('dropdown-stats-comp-filter')?.classList.add('hidden');
       }
     });
 
@@ -1222,7 +1297,7 @@
     }
 
     function switchMainTab(tabId) {
-      const allTabs = ['times', 'ranking-jogadores', 'composicoes', 'carreira', 'transferencias', 'hist-regioes', 'hist-competicoes', 'hist-campeoes', 'hist-mvps', 'jogadores-titulos', 'jogadores-mvps', 'confronto', 'hist-confrontos'];
+      const allTabs = ['times', 'ranking-jogadores', 'composicoes', 'carreira', 'transferencias', 'hist-regioes', 'hist-competicoes', 'hist-campeoes', 'hist-mvps', 'jogadores-titulos', 'jogadores-mvps', 'confronto', 'estatistica', 'hist-confrontos'];
       allTabs.forEach(t => {
         const btn = document.getElementById(`nav-${t}`);
         const section = document.getElementById(`section-${t}`);
@@ -1235,8 +1310,12 @@
           section.classList.add('hidden');
         }
       });
-      const hideGlobalRegionBar = ['ranking-jogadores', 'composicoes', 'carreira', 'transferencias', 'hist-competicoes', 'confronto', 'hist-confrontos'].includes(tabId);
+      const hideGlobalRegionBar = ['ranking-jogadores', 'composicoes', 'carreira', 'transferencias', 'hist-competicoes', 'confronto', 'estatistica', 'hist-confrontos'].includes(tabId);
       document.getElementById('region-filter-bar').style.display = hideGlobalRegionBar ? 'none' : 'flex';
+      document.body.classList.toggle('lg:overflow-hidden', tabId === 'estatistica');
+      if (tabId === 'estatistica') {
+        renderEstatistica();
+      }
     }
 
     function getPosBadge(idx) {
@@ -1882,6 +1961,7 @@
       renderSectionComposicoes();
       renderSectionTransferencias();
       renderConfronto();
+      renderEstatistica();
       renderRegisteredMatchesTable();
     }
 
@@ -4530,6 +4610,639 @@
     }
 
     /* =========================================================================
+       ABA ESTATÍSTICA (COMPARAÇÃO DIVIDIDA AO MEIO, SEM SCROLL NA TELA)
+    ========================================================================= */
+    function setupEstatisticaOptions() {
+      const teamNames = Array.from(new Set(dataListaTimes.map(t => t.name))).sort();
+      if (teamNames.length > 0 && !selectedStatsTeam1) selectedStatsTeam1 = teamNames[0];
+      if (teamNames.length > 1 && !selectedStatsTeam2) selectedStatsTeam2 = teamNames[1];
+
+      const input1 = document.getElementById('stats-input-team-1');
+      const input2 = document.getElementById('stats-input-team-2');
+      if (input1 && selectedStatsTeam1) input1.value = selectedStatsTeam1;
+      if (input2 && selectedStatsTeam2) input2.value = selectedStatsTeam2;
+
+      renderStatsCompFilterDropdown();
+      renderEstatistica();
+    }
+
+    function openStatsTeamDropdown(teamNum) {
+      const listEl = document.getElementById(`stats-list-team-${teamNum}`);
+      if (listEl) {
+        listEl.classList.remove('hidden');
+        renderStatsTeamDropdownOptions(teamNum);
+      }
+    }
+
+    function onStatsTeamSearchInput(teamNum) {
+      openStatsTeamDropdown(teamNum);
+    }
+
+    function renderStatsTeamDropdownOptions(teamNum) {
+      const inputEl = document.getElementById(`stats-input-team-${teamNum}`);
+      const listEl = document.getElementById(`stats-list-team-${teamNum}`);
+      if (!inputEl || !listEl) return;
+
+      const rawVal = (inputEl.value || '').trim();
+      const inputVal = normalizePlayerPointKey(rawVal);
+
+      const results = [];
+      dataListaTimes.forEach(t => {
+        const nameNorm = normalizePlayerPointKey(t.name);
+        const tagNorm = normalizePlayerPointKey(t.tag);
+        const roster = dataJogadores.filter(j => normalizePlayerPointKey(j.team) === nameNorm);
+        const matchedPlayers = inputVal
+          ? roster.filter(j => normalizePlayerPointKey(j.name).includes(inputVal))
+          : [];
+
+        const nameMatch = !inputVal || nameNorm.includes(inputVal);
+        const tagMatch = !inputVal || (tagNorm && tagNorm.includes(inputVal));
+
+        if (nameMatch || tagMatch || matchedPlayers.length > 0) {
+          results.push({
+            team: t,
+            matchedPlayerNames: (!nameMatch && !tagMatch) ? matchedPlayers.map(p => p.name) : []
+          });
+        }
+      });
+
+      if (results.length === 0) {
+        listEl.innerHTML = `<div class="p-3 text-xs text-gray-500 text-center font-bold">Nenhum time ou jogador encontrado para "${rawVal}"</div>`;
+        return;
+      }
+
+      listEl.innerHTML = results.map(({ team: t, matchedPlayerNames }) => {
+        const logo = createLogoHtml(t.logo, "w-5 h-5");
+        const safeName = t.name.replace(/'/g, "\'");
+        const matchedBadge = matchedPlayerNames.length > 0
+          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">🎮 ${matchedPlayerNames.join(', ')}</span>`
+          : '';
+
+        return `
+          <div onclick="selectTeamForEstatistica(${teamNum}, '${safeName}')" class="px-3 py-2 hover:bg-dark-hover flex items-center justify-between cursor-pointer transition gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${logo}
+              <span class="text-xs font-bold text-white truncate">${t.name}</span>
+              ${matchedBadge}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700">${t.tag || '-'}</span>
+              <span class="text-[10px] font-bold text-blue-400">${t.region || '-'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectTeamForEstatistica(teamNum, teamName) {
+      if (teamNum === 1) {
+        selectedStatsTeam1 = teamName;
+        localStorage.setItem('gcr6_stats_team1', teamName);
+        const inp = document.getElementById('stats-input-team-1');
+        if (inp) inp.value = teamName;
+      } else {
+        selectedStatsTeam2 = teamName;
+        localStorage.setItem('gcr6_stats_team2', teamName);
+        const inp = document.getElementById('stats-input-team-2');
+        if (inp) inp.value = teamName;
+      }
+      document.getElementById(`stats-list-team-${teamNum}`)?.classList.add('hidden');
+      renderEstatistica();
+    }
+
+    function toggleStatsCompDropdown() {
+      const dd = document.getElementById('dropdown-stats-comp-filter');
+      if (!dd) return;
+      dd.classList.toggle('hidden');
+      if (!dd.classList.contains('hidden')) {
+        const searchInput = document.getElementById('input-search-stats-comp');
+        if (searchInput) {
+          searchInput.value = statsCompSearchQuery;
+          setTimeout(() => searchInput.focus(), 10);
+        }
+        renderStatsCompFilterDropdown();
+      }
+    }
+
+    function onStatsCompSearchInput(val) {
+      statsCompSearchQuery = val;
+      renderStatsCompFilterDropdown();
+    }
+
+    function renderStatsCompFilterDropdown() {
+      const container = document.getElementById('container-stats-comp-options');
+      const label = document.getElementById('label-stats-comp-filter');
+      if (!container || !label) return;
+
+      const { compPhaseMap, allKeys } = getTableCompPhaseStructure();
+      const isAllSelected = selectedStatsCompKeys.has('ALL');
+
+      label.textContent = isAllSelected
+        ? 'Competições / Fases (Todas)'
+        : `Competições / Fases (${selectedStatsCompKeys.size}/${allKeys.length})`;
+
+      const q = statsCompSearchQuery.toLowerCase().trim();
+
+      let html = `
+        <label class="flex items-center gap-2 text-xs font-extrabold text-blue-400 bg-[#1f242d] p-2 rounded-lg cursor-pointer border border-blue-500/30">
+          <input type="checkbox" ${isAllSelected ? 'checked' : ''} onchange="toggleStatsCompSelection('ALL')" class="rounded accent-blue-600">
+          <span>Selecionar Todas as Competições e Fases</span>
+        </label>
+        <div class="space-y-2">
+      `;
+
+      let hasAnyMatch = false;
+
+      Object.keys(compPhaseMap).sort().forEach(comp => {
+        const phases = Array.from(compPhaseMap[comp]).sort();
+        const compMatchesSearch = !q || comp.toLowerCase().includes(q);
+        const matchingPhases = compMatchesSearch ? phases : phases.filter(p => p.toLowerCase().includes(q));
+
+        if (matchingPhases.length > 0) {
+          hasAnyMatch = true;
+          const compKeys = phases.map(p => `${comp}::${p}`);
+          const isCompChecked = isAllSelected || (compKeys.length > 0 && compKeys.every(k => selectedStatsCompKeys.has(k)));
+          const safeComp = comp.replace(/'/g, "\'");
+
+          html += `
+            <div class="bg-[#1f242d]/60 border border-dark p-2 rounded-lg space-y-1.5">
+              <label class="flex items-center gap-2 text-xs font-extrabold text-white cursor-pointer hover:text-blue-300">
+                <input type="checkbox" ${isCompChecked ? 'checked' : ''} onchange="toggleStatsCompGroup('${safeComp}')" class="rounded accent-blue-600">
+                <span>🏆 ${comp}</span>
+              </label>
+              <div class="pl-5 space-y-1 border-l border-dark/80 ml-1.5">
+          `;
+
+          matchingPhases.forEach(phase => {
+            const key = `${comp}::${phase}`;
+            const isChecked = isAllSelected || selectedStatsCompKeys.has(key);
+            const safeKey = key.replace(/'/g, "\'");
+
+            html += `
+              <label class="flex items-center gap-2 text-[11px] font-semibold text-gray-300 hover:text-white cursor-pointer">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleStatsCompSelection('${safeKey}')" class="rounded accent-blue-600">
+                <span>${phase}</span>
+              </label>
+            `;
+          });
+
+          html += `</div></div>`;
+        }
+      });
+
+      if (!hasAnyMatch) {
+        html += `<div class="text-xs text-gray-500 p-2 text-center">Nenhuma competição ou fase encontrada.</div>`;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function toggleStatsCompGroup(compName) {
+      const { allKeys } = getTableCompPhaseStructure();
+      const compPrefix = `${compName}::`;
+      const compKeys = allKeys.filter(k => k.startsWith(compPrefix));
+      const isAllSelected = selectedStatsCompKeys.has('ALL');
+
+      if (isAllSelected) {
+        selectedStatsCompKeys = new Set(allKeys.filter(k => !k.startsWith(compPrefix)));
+      } else {
+        const allCompSelected = compKeys.every(k => selectedStatsCompKeys.has(k));
+        if (allCompSelected) {
+          compKeys.forEach(k => selectedStatsCompKeys.delete(k));
+        } else {
+          compKeys.forEach(k => selectedStatsCompKeys.add(k));
+        }
+        if (allKeys.length > 0 && selectedStatsCompKeys.size === allKeys.length) {
+          selectedStatsCompKeys = new Set(['ALL']);
+        }
+      }
+
+      renderStatsCompFilterDropdown();
+      renderEstatistica();
+    }
+
+    function toggleStatsCompSelection(key) {
+      const { allKeys } = getTableCompPhaseStructure();
+      if (key === 'ALL') {
+        if (selectedStatsCompKeys.has('ALL')) {
+          selectedStatsCompKeys.clear();
+        } else {
+          selectedStatsCompKeys = new Set(['ALL']);
+        }
+      } else {
+        if (selectedStatsCompKeys.has('ALL')) {
+          selectedStatsCompKeys = new Set(allKeys);
+        }
+
+        if (selectedStatsCompKeys.has(key)) {
+          selectedStatsCompKeys.delete(key);
+        } else {
+          selectedStatsCompKeys.add(key);
+        }
+
+        if (allKeys.length > 0 && selectedStatsCompKeys.size === allKeys.length) {
+          selectedStatsCompKeys = new Set(['ALL']);
+        }
+      }
+
+      renderStatsCompFilterDropdown();
+      renderEstatistica();
+    }
+
+    function computeTeamDetailedStats(teamObj, filteredMatches) {
+      const teamName = teamObj.name || '';
+      const teamNorm = teamName.toLowerCase().trim();
+      const teamTagNorm = (teamObj.tag && teamObj.tag !== '-' ? teamObj.tag : '').toLowerCase().trim();
+
+      let played = 0;
+      let wins = 0;
+      let losses = 0;
+      let draws = 0;
+      const mapStatsMap = {};
+
+      filteredMatches.forEach(m => {
+        const t1Norm = (m.team1 || '').toLowerCase().trim();
+        const t2Norm = (m.team2 || '').toLowerCase().trim();
+
+        const isT1 = t1Norm === teamNorm;
+        const isT2 = t2Norm === teamNorm;
+        if (!isT1 && !isT2) return;
+
+        played += 1;
+        const s1 = parseInt(m.score1, 10) || 0;
+        const s2 = parseInt(m.score2, 10) || 0;
+
+        if (s1 === s2) {
+          draws += 1;
+        } else if ((isT1 && s1 > s2) || (isT2 && s2 > s1)) {
+          wins += 1;
+        } else {
+          losses += 1;
+        }
+
+        const oppName = isT1 ? (m.team2 || '') : (m.team1 || '');
+        const oppInfo = getTeamInfoByName(oppName);
+        const oppNorm = oppName.toLowerCase().trim();
+        const oppTagNorm = (oppInfo && oppInfo.tag && oppInfo.tag !== '-' ? oppInfo.tag : '').toLowerCase().trim();
+
+        if (m.maps && Array.isArray(m.maps)) {
+          m.maps.forEach(mp => {
+            const locName = (mp.location || '').trim();
+            if (!locName) return;
+
+            if (!mapStatsMap[locName]) {
+              mapStatsMap[locName] = { location: locName, wins: 0, losses: 0, draws: 0, total: 0 };
+            }
+
+            const winRaw = (mp.winner || '').trim();
+            const winLower = winRaw.toLowerCase();
+
+            const matchedSelf = (teamNorm && winLower.includes(teamNorm)) ||
+              (teamTagNorm && new RegExp(`(?:^|\b)${escapeRegExp(teamTagNorm)}(?:$|\b)`, 'i').test(winRaw));
+            const matchedOpp = (oppNorm && winLower.includes(oppNorm)) ||
+              (oppTagNorm && new RegExp(`(?:^|\b)${escapeRegExp(oppTagNorm)}(?:$|\b)`, 'i').test(winRaw));
+
+            mapStatsMap[locName].total += 1;
+            if (matchedSelf && !matchedOpp) {
+              mapStatsMap[locName].wins += 1;
+            } else if (matchedOpp && !matchedSelf) {
+              mapStatsMap[locName].losses += 1;
+            } else {
+              mapStatsMap[locName].draws += 1;
+            }
+          });
+        }
+      });
+
+      const pct = (val, tot) => tot > 0 ? Math.round((val / tot) * 100) : 0;
+
+      const mapsSorted = Object.values(mapStatsMap).map(item => {
+        const winPct = item.total > 0 ? Math.round((item.wins / item.total) * 100) : 0;
+        const lossPct = item.total > 0 ? Math.round((item.losses / item.total) * 100) : 0;
+        const scoreRatio = item.total > 0 ? (item.wins - item.losses) / item.total : 0;
+        return {
+          ...item,
+          winPct,
+          lossPct,
+          scoreRatio
+        };
+      }).sort((a, b) => {
+        if (b.winPct !== a.winPct) return b.winPct - a.winPct;
+        if (b.scoreRatio !== a.scoreRatio) return b.scoreRatio - a.scoreRatio;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        if (a.losses !== b.losses) return a.losses - b.losses;
+        return a.location.localeCompare(b.location);
+      });
+
+      // Mudanças Recentes no Time (Entradas primeiro, depois Saídas)
+      const allTransfers = getEffectiveTransfersList();
+      const entries = [];
+      const exits = [];
+
+      allTransfers.forEach(tr => {
+        const fromCanonical = resolveCanonicalTeam(tr.fromTeam);
+        const toCanonical = resolveCanonicalTeam(tr.toTeam);
+
+        if (toCanonical.name.toLowerCase().trim() === teamNorm) {
+          const isNoTeam = !tr.fromTeam || /^sem\s*time$/i.test(fromCanonical.name);
+          const otherInfo = isNoTeam ? null : getTeamInfoByName(fromCanonical.name);
+          entries.push({
+            player: tr.player,
+            otherTeamName: isNoTeam ? 'Não Havia Time' : fromCanonical.name,
+            otherTeamLogo: isNoTeam ? '' : (fromCanonical.logo || tr.fromLogo || (otherInfo ? otherInfo.logo : '')),
+            otherTeamTag: isNoTeam ? '' : (otherInfo && otherInfo.tag ? otherInfo.tag.toUpperCase() : ''),
+            isNoTeam,
+            window: tr.window || ''
+          });
+        } else if (fromCanonical.name.toLowerCase().trim() === teamNorm) {
+          const isNoTeam = !tr.toTeam || /^sem\s*time$/i.test(toCanonical.name);
+          const otherInfo = isNoTeam ? null : getTeamInfoByName(toCanonical.name);
+          exits.push({
+            player: tr.player,
+            otherTeamName: isNoTeam ? 'Não Havia Time' : toCanonical.name,
+            otherTeamLogo: isNoTeam ? '' : (toCanonical.logo || tr.toLogo || (otherInfo ? otherInfo.logo : '')),
+            otherTeamTag: isNoTeam ? '' : (otherInfo && otherInfo.tag ? otherInfo.tag.toUpperCase() : ''),
+            isNoTeam,
+            window: tr.window || ''
+          });
+        }
+      });
+
+      return {
+        played,
+        wins,
+        losses,
+        draws,
+        winPct: pct(wins, played),
+        lossPct: pct(losses, played),
+        drawPct: pct(draws, played),
+        maps: mapsSorted,
+        entries: entries.slice(0, 4),
+        exits: exits.slice(0, 4)
+      };
+    }
+
+    function renderEstatistica() {
+      const body = document.getElementById('container-estatistica-body');
+      if (!body) return;
+
+      renderStatsCompFilterDropdown();
+
+      const name1 = selectedStatsTeam1 || (dataListaTimes[0] ? dataListaTimes[0].name : '');
+      const name2 = selectedStatsTeam2 || (dataListaTimes[1] ? dataListaTimes[1].name : '');
+
+      const team1 = getTeamInfoByName(name1) || { name: name1 || 'Time 1', logo: '', tag: '-', region: '-', titles: 0, starPlayer: '' };
+      const team2 = getTeamInfoByName(name2) || { name: name2 || 'Time 2', logo: '', tag: '-', region: '-', titles: 0, starPlayer: '' };
+
+      const isAllSelected = selectedStatsCompKeys.has('ALL');
+      const filteredMatches = isAllSelected
+        ? registeredConfrontos
+        : registeredConfrontos.filter(m => {
+            const { comp, phase } = getMatchCompAndPhase(m);
+            return selectedStatsCompKeys.has(`${comp}::${phase}`);
+          });
+
+      const stats1 = computeTeamDetailedStats(team1, filteredMatches);
+      const stats2 = computeTeamDetailedStats(team2, filteredMatches);
+
+      function buildTeamStatsSideHtml(team, stats, isLeft) {
+        const borderAccent = isLeft ? 'border-blue-500/60' : 'border-red-500/60';
+        const headerAccent = isLeft ? 'text-blue-400' : 'text-red-400';
+        const shortTag = getShortTeamTag(team);
+        const logoHtml = createLogoHtml(team.logo, "w-7 h-7");
+        const teamStars = getTeamStarsBadgeHtml(team.name, true);
+
+        const mapsHtml = stats.maps.length > 0
+          ? stats.maps.map((mp, idx) => {
+              const rankBadge = idx === 0
+                ? `<span class="text-[10px] font-black text-emerald-400">▲</span>`
+                : (idx === stats.maps.length - 1 && stats.maps.length > 1
+                    ? `<span class="text-[10px] font-black text-red-400">▼</span>`
+                    : `<span class="text-[10px] font-mono text-gray-500">${idx + 1}º</span>`);
+              const winColor = mp.winPct >= 60 ? 'text-emerald-400' : (mp.winPct >= 45 ? 'text-amber-300' : 'text-red-400');
+
+              return `
+                <div class="bg-[#161b22] border border-dark px-2 py-1 rounded-md flex items-center justify-between gap-2 text-[11px]">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-4 text-center shrink-0">${rankBadge}</span>
+                    <span class="font-bold text-white truncate">${mp.location}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0 font-mono text-[10px]">
+                    <span class="text-emerald-400 font-extrabold" title="Vitórias no mapa">${mp.wins}V (${mp.winPct}%)</span>
+                    <span class="text-gray-600">|</span>
+                    <span class="text-red-400 font-extrabold" title="Derrotas no mapa">${mp.losses}D (${mp.lossPct}%)</span>
+                    <span class="px-1.5 py-0.5 rounded bg-[#1f242d] border border-dark font-black ${winColor}">${mp.winPct}%</span>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="text-[11px] text-gray-500 text-center py-3 font-medium">Nenhum mapa detalhado no filtro selecionado.</div>`;
+
+        const renderChangeRow = (item, isEntry) => {
+          const arrowBadge = isEntry
+            ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">Entrou</span>`
+            : `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30 shrink-0">Saiu</span>`;
+
+          const originDestHtml = item.isNoTeam
+            ? `<span class="text-[10px] italic font-semibold text-gray-400">Não Havia Time</span>`
+            : `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-gray-300">
+                ${item.otherTeamLogo ? createLogoHtml(item.otherTeamLogo, "w-3.5 h-3.5") : ''}
+                <span class="font-mono bg-gray-800 border border-gray-700 px-1 rounded text-[9px] text-gray-200">${item.otherTeamTag || item.otherTeamName}</span>
+              </span>`;
+
+          return `
+            <div class="bg-[#161b22] border border-dark px-2 py-1 rounded-md flex items-center justify-between gap-1.5 text-[11px]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${arrowBadge}
+                <span class="font-extrabold ${getPlayerNameColorClass(item.player)} truncate">${item.player}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-[9px] text-gray-500">${isEntry ? 'de' : 'p/'}</span>
+                ${originDestHtml}
+              </div>
+            </div>
+          `;
+        };
+
+        const changesHtml = (stats.entries.length > 0 || stats.exits.length > 0)
+          ? [
+              ...stats.entries.map(e => renderChangeRow(e, true)),
+              ...stats.exits.map(s => renderChangeRow(s, false))
+            ].join('')
+          : `<div class="text-[11px] text-gray-500 text-center py-2 font-medium">Sem movimentações recentes registradas.</div>`;
+
+        return `
+          <div class="lg:col-span-5 bg-dark-card border-2 ${borderAccent} rounded-xl p-2.5 shadow-xl flex flex-col gap-2 min-h-0 overflow-hidden">
+            
+            <!-- Cabeçalho do Time -->
+            <div class="bg-[#1f242d] border border-dark rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                ${logoHtml}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="text-sm font-extrabold text-white truncate">${team.name}</h3>
+                    ${teamStars}
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[10px]">
+                    <span class="font-mono font-bold px-1.5 py-0.2 rounded bg-gray-800 text-gray-300 border border-gray-700">${shortTag}</span>
+                    <span class="font-bold ${headerAccent}">${team.region || '-'}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-[9px] uppercase font-bold text-gray-400 block">Títulos</span>
+                <span class="text-sm font-black text-yellow-400 font-mono">🏆 ${team.titles || 0}</span>
+              </div>
+            </div>
+
+            <!-- 1. Estatísticas de Jogos (com %) -->
+            <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-2 shrink-0 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-gray-300 uppercase tracking-wider">🎮 Estatísticas de Jogos</span>
+                <span class="text-[10px] font-mono font-bold text-gray-400">${stats.played} ${stats.played === 1 ? 'jogo' : 'jogos'}</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-center">
+                <div class="bg-[#161b22] border border-dark rounded-md py-1 px-1">
+                  <span class="text-[9px] font-bold text-gray-400 uppercase block">Jogos</span>
+                  <span class="text-sm font-black text-white font-mono leading-tight">${stats.played}</span>
+                  <span class="text-[9px] font-mono text-gray-500 block">100%</span>
+                </div>
+                <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-md py-1 px-1">
+                  <span class="text-[9px] font-bold text-emerald-400 uppercase block">Vitórias</span>
+                  <span class="text-sm font-black text-emerald-300 font-mono leading-tight">${stats.wins}</span>
+                  <span class="text-[9px] font-mono text-emerald-400 font-bold block">${stats.winPct}%</span>
+                </div>
+                <div class="bg-red-500/10 border border-red-500/30 rounded-md py-1 px-1">
+                  <span class="text-[9px] font-bold text-red-400 uppercase block">Derrotas</span>
+                  <span class="text-sm font-black text-red-300 font-mono leading-tight">${stats.losses}</span>
+                  <span class="text-[9px] font-mono text-red-400 font-bold block">${stats.lossPct}%</span>
+                </div>
+                <div class="bg-amber-500/10 border border-amber-500/30 rounded-md py-1 px-1">
+                  <span class="text-[9px] font-bold text-amber-400 uppercase block">Empates</span>
+                  <span class="text-sm font-black text-amber-300 font-mono leading-tight">${stats.draws}</span>
+                  <span class="text-[9px] font-mono text-amber-400 font-bold block">${stats.drawPct}%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Estatísticas de Mapas (Melhor para o Pior com %) -->
+            <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-2 flex-1 min-h-0 flex flex-col gap-1 overflow-hidden">
+              <div class="flex items-center justify-between shrink-0">
+                <span class="text-[10px] font-extrabold text-gray-300 uppercase tracking-wider">🗺️ Mapas (Melhor ➔ Pior)</span>
+                <span class="text-[10px] font-mono font-bold text-gray-400">${stats.maps.length} mapas</span>
+              </div>
+              <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5">
+                ${mapsHtml}
+              </div>
+            </div>
+
+            <!-- 3. Mudanças Recentes no Time (Entrou primeiro, depois Saiu) -->
+            <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-2 shrink-0 max-h-[145px] flex flex-col gap-1 overflow-hidden">
+              <div class="flex items-center justify-between shrink-0">
+                <span class="text-[10px] font-extrabold text-gray-300 uppercase tracking-wider">🔄 Mudanças Recentes</span>
+                <span class="text-[9px] font-bold text-gray-400">Entradas ➔ Saídas</span>
+              </div>
+              <div class="overflow-y-auto custom-scroll space-y-1 pr-0.5">
+                ${changesHtml}
+              </div>
+            </div>
+
+          </div>
+        `;
+      }
+
+      // Coluna Central (Entre os dados dos dois times): Disputa pelo MVP (MVPs de Rodadas - Jogador Estrela)
+      const roster1 = dataJogadores.filter(j => normalizePlayerPointKey(j.team) === normalizePlayerPointKey(team1.name));
+      const roster2 = dataJogadores.filter(j => normalizePlayerPointKey(j.team) === normalizePlayerPointKey(team2.name));
+
+      const roundMvpCounts = {};
+      filteredMatches.forEach(m => {
+        if (m.mvp && m.mvp.trim()) {
+          const key = normalizePlayerPointKey(m.mvp);
+          roundMvpCounts[key] = (roundMvpCounts[key] || 0) + 1;
+        }
+      });
+
+      const combinedPlayersMap = new Map();
+      [
+        ...roster1.map(p => ({ ...p, sideTeam: team1, sideNum: 1 })),
+        ...roster2.map(p => ({ ...p, sideTeam: team2, sideNum: 2 }))
+      ].forEach(p => {
+        const key = normalizePlayerPointKey(p.name);
+        if (!combinedPlayersMap.has(key)) {
+          const roundMvps = roundMvpCounts[key] || 0;
+          combinedPlayersMap.set(key, {
+            name: p.name,
+            team: p.sideTeam,
+            sideNum: p.sideNum,
+            roundMvps,
+            totalSheetMvps: parseInt(p.mvps || '0', 10) || 0,
+            titles: parseInt(p.titles || '0', 10) || 0
+          });
+        }
+      });
+
+      const mvpBattleList = Array.from(combinedPlayersMap.values()).sort((a, b) => {
+        if (b.roundMvps !== a.roundMvps) return b.roundMvps - a.roundMvps;
+        if (b.totalSheetMvps !== a.totalSheetMvps) return b.totalSheetMvps - a.totalSheetMvps;
+        if (b.titles !== a.titles) return b.titles - a.titles;
+        return a.name.localeCompare(b.name);
+      });
+
+      const mvpBattleHtml = mvpBattleList.length > 0
+        ? mvpBattleList.map((p, idx) => {
+            const isLeader = idx === 0 && (p.roundMvps > 0 || p.totalSheetMvps > 0);
+            const tTag = getShortTeamTag(p.team);
+            const tLogo = createLogoHtml(p.team.logo, "w-4 h-4");
+            const sideBorder = p.sideNum === 1 ? 'border-l-2 border-l-blue-500' : 'border-l-2 border-l-red-500';
+            const leaderHighlight = isLeader
+              ? 'bg-yellow-500/15 border-yellow-500/50'
+              : 'bg-[#161b22] border-dark';
+
+            return `
+              <div class="${leaderHighlight} border ${sideBorder} rounded-md px-2 py-1 flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[10px] font-mono font-black ${isLeader ? 'text-yellow-400' : 'text-gray-500'} w-4 shrink-0">${isLeader ? '👑' : (idx + 1) + 'º'}</span>
+                  ${tLogo}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                      <span class="text-[11px] font-extrabold ${getPlayerNameColorClass(p.name)} truncate">${p.name}</span>
+                    </div>
+                    <span class="text-[9px] font-mono text-gray-400 block leading-none">${tTag}</span>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="text-xs font-black font-mono ${isLeader ? 'text-yellow-300' : 'text-purple-300'}">${p.roundMvps}x</span>
+                  <span class="text-[8px] text-gray-500 block leading-none">MVP</span>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="text-[11px] text-gray-500 text-center py-4">Sem jogadores nas composições.</div>`;
+
+      const centerMvpColumnHtml = `
+        <div class="lg:col-span-2 bg-dark-card border border-yellow-500/40 rounded-xl p-2 shadow-xl flex flex-col gap-1.5 min-h-0 overflow-hidden">
+          <div class="bg-[#1f242d] border border-yellow-500/30 rounded-lg px-2 py-1.5 text-center shrink-0">
+            <span class="text-[10px] font-black uppercase text-yellow-400 flex items-center justify-center gap-1">
+              <span>⭐</span> Disputa pelo MVP
+            </span>
+            <span class="text-[9px] font-semibold text-gray-400 block leading-tight">MVPs de Rodadas • Jogador Estrela</span>
+          </div>
+          <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5">
+            ${mvpBattleHtml}
+          </div>
+        </div>
+      `;
+
+      body.innerHTML = `
+        ${buildTeamStatsSideHtml(team1, stats1, true)}
+        ${centerMvpColumnHtml}
+        ${buildTeamStatsSideHtml(team2, stats2, false)}
+      `;
+    }
+
+    /* =========================================================================
        FILTRO HIERÁRQUICO (COMPETIÇÃO > FASES) E CONSULTA DA TABELA DE CONFRONTOS
     ========================================================================= */
     function getTableCompPhaseStructure() {
@@ -5095,6 +5808,7 @@
       cancelMatchEdit();
       renderRegisteredMatchesTable();
       renderConfronto();
+      renderEstatistica();
       updateRegisteredMapsDatalist();
     }
 
@@ -5288,6 +6002,7 @@
         scheduleCloudSave('matches');
         renderRegisteredMatchesTable();
         renderConfronto();
+        renderEstatistica();
         updateRegisteredMapsDatalist();
       }
     }
@@ -5299,6 +6014,7 @@
         scheduleCloudSave('matches');
         renderRegisteredMatchesTable();
         renderConfronto();
+        renderEstatistica();
         updateRegisteredMapsDatalist();
       }
     }
@@ -5757,6 +6473,7 @@
       renderAllSections();
       setupCompetitionOptions();
       setupConfrontoOptions();
+      setupEstatisticaOptions();
       updateMvpPlayerDropdown();
       updateRegisteredMapsDatalist();
     }
