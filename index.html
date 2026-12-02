@@ -4944,28 +4944,29 @@
         const fromCanonical = resolveCanonicalTeam(tr.fromTeam);
         const toCanonical = resolveCanonicalTeam(tr.toTeam);
 
+        const isFromNoTeam = !tr.fromTeam || /^sem\s*time$/i.test(fromCanonical.name);
+        const isToNoTeam = !tr.toTeam || /^sem\s*time$/i.test(toCanonical.name);
+
+        const fromInfo = isFromNoTeam ? null : getTeamInfoByName(fromCanonical.name);
+        const toInfo = isToNoTeam ? null : getTeamInfoByName(toCanonical.name);
+
+        const transferItem = {
+          player: tr.player,
+          fromTeamName: isFromNoTeam ? 'Sem Time' : fromCanonical.name,
+          fromTeamLogo: isFromNoTeam ? '' : (fromCanonical.logo || tr.fromLogo || (fromInfo ? fromInfo.logo : '')),
+          fromTeamTag: isFromNoTeam ? 'S/T' : (fromInfo && fromInfo.tag ? fromInfo.tag.toUpperCase() : fromCanonical.name.slice(0, 3).toUpperCase()),
+          isFromNoTeam,
+          toTeamName: isToNoTeam ? 'Sem Time' : toCanonical.name,
+          toTeamLogo: isToNoTeam ? '' : (toCanonical.logo || tr.toLogo || (toInfo ? toInfo.logo : '')),
+          toTeamTag: isToNoTeam ? 'S/T' : (toInfo && toInfo.tag ? toInfo.tag.toUpperCase() : toCanonical.name.slice(0, 3).toUpperCase()),
+          isToNoTeam,
+          window: tr.window || ''
+        };
+
         if (toCanonical.name.toLowerCase().trim() === teamNorm) {
-          const isNoTeam = !tr.fromTeam || /^sem\s*time$/i.test(fromCanonical.name);
-          const otherInfo = isNoTeam ? null : getTeamInfoByName(fromCanonical.name);
-          entries.push({
-            player: tr.player,
-            otherTeamName: isNoTeam ? 'Não Havia Time' : fromCanonical.name,
-            otherTeamLogo: isNoTeam ? '' : (fromCanonical.logo || tr.fromLogo || (otherInfo ? otherInfo.logo : '')),
-            otherTeamTag: isNoTeam ? '' : (otherInfo && otherInfo.tag ? otherInfo.tag.toUpperCase() : ''),
-            isNoTeam,
-            window: tr.window || ''
-          });
+          entries.push(transferItem);
         } else if (fromCanonical.name.toLowerCase().trim() === teamNorm) {
-          const isNoTeam = !tr.toTeam || /^sem\s*time$/i.test(toCanonical.name);
-          const otherInfo = isNoTeam ? null : getTeamInfoByName(toCanonical.name);
-          exits.push({
-            player: tr.player,
-            otherTeamName: isNoTeam ? 'Não Havia Time' : toCanonical.name,
-            otherTeamLogo: isNoTeam ? '' : (toCanonical.logo || tr.toLogo || (otherInfo ? otherInfo.logo : '')),
-            otherTeamTag: isNoTeam ? '' : (otherInfo && otherInfo.tag ? otherInfo.tag.toUpperCase() : ''),
-            isNoTeam,
-            window: tr.window || ''
-          });
+          exits.push(transferItem);
         }
       });
 
@@ -4978,14 +4979,16 @@
         lossPct: pct(losses, played),
         drawPct: pct(draws, played),
         maps: mapsSorted,
-        entries: entries.slice(0, 4),
-        exits: exits.slice(0, 4)
+        entries: entries.slice(0, 5),
+        exits: exits.slice(0, 5)
       };
     }
 
     function renderEstatistica() {
       const body = document.getElementById('container-estatistica-body');
       if (!body) return;
+
+      body.className = 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px_minmax(0,1fr)] gap-2.5 overflow-hidden';
 
       renderStatsCompFilterDropdown();
 
@@ -5039,41 +5042,8 @@
             }).join('')
           : `<div class="text-[11px] text-gray-500 text-center py-3 font-medium">Nenhum mapa detalhado no filtro selecionado.</div>`;
 
-        const renderChangeRow = (item, isEntry) => {
-          const arrowBadge = isEntry
-            ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">Entrou</span>`
-            : `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/30 shrink-0">Saiu</span>`;
-
-          const originDestHtml = item.isNoTeam
-            ? `<span class="text-[10px] italic font-semibold text-gray-400">Não Havia Time</span>`
-            : `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-gray-300">
-                ${item.otherTeamLogo ? createLogoHtml(item.otherTeamLogo, "w-3.5 h-3.5") : ''}
-                <span class="font-mono bg-gray-800 border border-gray-700 px-1 rounded text-[9px] text-gray-200">${item.otherTeamTag || item.otherTeamName}</span>
-              </span>`;
-
-          return `
-            <div class="bg-[#161b22] border border-dark px-2 py-1 rounded-md flex items-center justify-between gap-1.5 text-[11px]">
-              <div class="flex items-center gap-1.5 min-w-0">
-                ${arrowBadge}
-                <span class="font-extrabold ${getPlayerNameColorClass(item.player)} truncate">${item.player}</span>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <span class="text-[9px] text-gray-500">${isEntry ? 'de' : 'p/'}</span>
-                ${originDestHtml}
-              </div>
-            </div>
-          `;
-        };
-
-        const changesHtml = (stats.entries.length > 0 || stats.exits.length > 0)
-          ? [
-              ...stats.entries.map(e => renderChangeRow(e, true)),
-              ...stats.exits.map(s => renderChangeRow(s, false))
-            ].join('')
-          : `<div class="text-[11px] text-gray-500 text-center py-2 font-medium">Sem movimentações recentes registradas.</div>`;
-
         return `
-          <div class="lg:col-span-5 bg-dark-card border-2 ${borderAccent} rounded-xl p-2.5 shadow-xl flex flex-col gap-2 min-h-0 overflow-hidden">
+          <div class="bg-dark-card border-2 ${borderAccent} rounded-xl p-2.5 shadow-xl flex flex-col gap-2 min-h-0 overflow-hidden">
             
             <!-- Cabeçalho do Time -->
             <div class="bg-[#1f242d] border border-dark rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0">
@@ -5137,22 +5107,11 @@
               </div>
             </div>
 
-            <!-- 3. Mudanças Recentes no Time (Entrou primeiro, depois Saiu) -->
-            <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-2 shrink-0 max-h-[145px] flex flex-col gap-1 overflow-hidden">
-              <div class="flex items-center justify-between shrink-0">
-                <span class="text-[10px] font-extrabold text-gray-300 uppercase tracking-wider">🔄 Mudanças Recentes</span>
-                <span class="text-[9px] font-bold text-gray-400">Entradas ➔ Saídas</span>
-              </div>
-              <div class="overflow-y-auto custom-scroll space-y-1 pr-0.5">
-                ${changesHtml}
-              </div>
-            </div>
-
           </div>
         `;
       }
 
-      // Coluna Central (Entre os dados dos dois times): Disputa pelo MVP (MVPs de Rodadas - Jogador Estrela)
+      // Coluna Central (Entre os dados dos dois times): Disputa pelo MVP + Mudanças Recentes Unificadas
       const roster1 = dataJogadores.filter(j => normalizePlayerPointKey(j.team) === normalizePlayerPointKey(team1.name));
       const roster2 = dataJogadores.filter(j => normalizePlayerPointKey(j.team) === normalizePlayerPointKey(team2.name));
 
@@ -5221,23 +5180,96 @@
           }).join('')
         : `<div class="text-[11px] text-gray-500 text-center py-4">Sem jogadores nas composições.</div>`;
 
-      const centerMvpColumnHtml = `
-        <div class="lg:col-span-2 bg-dark-card border border-yellow-500/40 rounded-xl p-2 shadow-xl flex flex-col gap-1.5 min-h-0 overflow-hidden">
-          <div class="bg-[#1f242d] border border-yellow-500/30 rounded-lg px-2 py-1.5 text-center shrink-0">
-            <span class="text-[10px] font-black uppercase text-yellow-400 flex items-center justify-center gap-1">
-              <span>⭐</span> Disputa pelo MVP
-            </span>
-            <span class="text-[9px] font-semibold text-gray-400 block leading-tight">MVPs de Rodadas • Jogador Estrela</span>
+      const renderTeamLogoBadge = (logoUrl, teamName, teamTag, isNoTeam) => {
+        if (isNoTeam) {
+          return `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gray-800 border border-gray-700 text-[10px] text-gray-400 shrink-0" title="Sem Time">🚫</span>`;
+        }
+        if (logoUrl) {
+          return `<span class="inline-flex items-center justify-center shrink-0" title="${teamName}">${createLogoHtml(logoUrl, "w-5 h-5")}</span>`;
+        }
+        return `<span class="inline-flex items-center justify-center px-1 py-0.5 rounded bg-gray-800 border border-gray-700 text-[9px] font-mono font-bold text-gray-300 shrink-0" title="${teamName}">${teamTag || '-'}</span>`;
+      };
+
+      const renderUnifiedTransferRow = (item, sideNum) => {
+        const sideBorder = sideNum === 1 ? 'border-l-2 border-l-blue-500' : 'border-l-2 border-l-red-500';
+        const fromBadge = renderTeamLogoBadge(item.fromTeamLogo, item.fromTeamName, item.fromTeamTag, item.isFromNoTeam);
+        const toBadge = renderTeamLogoBadge(item.toTeamLogo, item.toTeamName, item.toTeamTag, item.isToNoTeam);
+        const tooltipText = `${item.player}: ${item.fromTeamName} ➔ ${item.toTeamName}${item.window ? ' (' + item.window + ')' : ''}`;
+
+        return `
+          <div class="bg-[#161b22] border border-dark ${sideBorder} rounded-md px-2 py-1 flex items-center justify-between gap-2 text-[11px]" title="${tooltipText.replace(/"/g, '&quot;')}">
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${fromBadge}
+              <span class="text-blue-400 font-black text-xs leading-none">➔</span>
+              ${toBadge}
+            </div>
+            <span class="font-extrabold ${getPlayerNameColorClass(item.player)} truncate text-right">${item.player}</span>
           </div>
-          <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5">
-            ${mvpBattleHtml}
+        `;
+      };
+
+      const buildTeamChangesGroupHtml = (team, stats, sideNum) => {
+        const allTeamMoves = [...stats.entries, ...stats.exits];
+        const shortTag = getShortTeamTag(team);
+        const accentText = sideNum === 1 ? 'text-blue-400' : 'text-red-400';
+        const tLogo = createLogoHtml(team.logo, "w-3.5 h-3.5");
+
+        const rowsHtml = allTeamMoves.length > 0
+          ? allTeamMoves.map(m => renderUnifiedTransferRow(m, sideNum)).join('')
+          : `<div class="text-[10px] text-gray-500 text-center py-1 font-medium">Sem movimentações recentes.</div>`;
+
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-1 min-w-0">
+                ${tLogo}
+                <span class="text-[9px] font-black uppercase ${accentText} truncate">Time ${sideNum} • ${shortTag}</span>
+              </div>
+              <span class="text-[9px] font-mono text-gray-500 shrink-0">${allTeamMoves.length}</span>
+            </div>
+            <div class="space-y-1">
+              ${rowsHtml}
+            </div>
+          </div>
+        `;
+      };
+
+      const centerColumnHtml = `
+        <div class="flex flex-col gap-2 min-h-0 overflow-hidden">
+          <!-- Bloco Superior Central: Disputa pelo MVP -->
+          <div class="flex-1 min-h-0 bg-dark-card border border-yellow-500/40 rounded-xl p-2 shadow-xl flex flex-col gap-1.5 overflow-hidden">
+            <div class="bg-[#1f242d] border border-yellow-500/30 rounded-lg px-2 py-1 text-center shrink-0">
+              <span class="text-[10px] font-black uppercase text-yellow-400 flex items-center justify-center gap-1">
+                <span>⭐</span> Disputa pelo MVP
+              </span>
+              <span class="text-[9px] font-semibold text-gray-400 block leading-tight">MVPs de Rodadas • Jogador Estrela</span>
+            </div>
+            <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5">
+              ${mvpBattleHtml}
+            </div>
+          </div>
+
+          <!-- Bloco Inferior Central: Mudanças Recentes Unificadas (Time 1 depois Time 2) -->
+          <div class="flex-1 min-h-0 bg-dark-card border border-blue-500/40 rounded-xl p-2 shadow-xl flex flex-col gap-1.5 overflow-hidden">
+            <div class="bg-[#1f242d] border border-dark rounded-lg px-2 py-1 text-center shrink-0">
+              <span class="text-[10px] font-black uppercase text-blue-300 flex items-center justify-center gap-1">
+                <span>🔄</span> Mudanças Recentes
+              </span>
+              <span class="text-[9px] font-semibold text-gray-400 block leading-tight">Saiu ➔ Entrou • Time 1 e Time 2</span>
+            </div>
+            <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-2 pr-0.5">
+              ${buildTeamChangesGroupHtml(team1, stats1, 1)}
+              <div class="border-t border-dark/80 pt-1.5">
+                ${buildTeamChangesGroupHtml(team2, stats2, 2)}
+              </div>
+            </div>
           </div>
         </div>
       `;
 
       body.innerHTML = `
         ${buildTeamStatsSideHtml(team1, stats1, true)}
-        ${centerMvpColumnHtml}
+        ${centerColumnHtml}
         ${buildTeamStatsSideHtml(team2, stats2, false)}
       `;
     }
