@@ -4988,7 +4988,7 @@
       const body = document.getElementById('container-estatistica-body');
       if (!body) return;
 
-      body.className = 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px_minmax(0,1fr)] gap-2.5 overflow-hidden';
+      body.className = 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)_minmax(0,1fr)] gap-2.5 overflow-hidden';
 
       renderStatsCompFilterDropdown();
 
@@ -5026,12 +5026,12 @@
               const winColor = mp.winPct >= 60 ? 'text-emerald-400' : (mp.winPct >= 45 ? 'text-amber-300' : 'text-red-400');
 
               return `
-                <div class="bg-[#161b22] border border-dark px-2 py-1 rounded-md flex items-center justify-between gap-2 text-[11px]">
+                <div class="bg-[#161b22] border border-dark px-2 py-0.5 rounded-md flex items-center justify-between gap-2 text-xs">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="w-4 text-center shrink-0">${rankBadge}</span>
                     <span class="font-bold text-white truncate">${mp.location}</span>
                   </div>
-                  <div class="flex items-center gap-2 shrink-0 font-mono text-[10px]">
+                  <div class="flex items-center gap-2 shrink-0 font-mono text-[11px]">
                     <span class="text-emerald-400 font-extrabold" title="Vitórias no mapa">${mp.wins}V (${mp.winPct}%)</span>
                     <span class="text-gray-600">|</span>
                     <span class="text-red-400 font-extrabold" title="Derrotas no mapa">${mp.losses}D (${mp.lossPct}%)</span>
@@ -5097,12 +5097,12 @@
             </div>
 
             <!-- 2. Estatísticas de Mapas (Melhor para o Pior com %) -->
-            <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-2 flex-1 min-h-0 flex flex-col gap-1 overflow-hidden">
+            <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-1.5 flex-1 min-h-0 flex flex-col gap-0.5 overflow-hidden">
               <div class="flex items-center justify-between shrink-0">
-                <span class="text-[10px] font-extrabold text-gray-300 uppercase tracking-wider">🗺️ Mapas (Melhor ➔ Pior)</span>
-                <span class="text-[10px] font-mono font-bold text-gray-400">${stats.maps.length} mapas</span>
+                <span class="text-[11px] font-extrabold text-gray-200 uppercase tracking-wider">🗺️ Mapas (Melhor ➔ Pior)</span>
+                <span class="text-[11px] font-mono font-bold text-gray-300">${stats.maps.length} mapas</span>
               </div>
-              <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5">
+              <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-0.5 pr-0.5">
                 ${mapsHtml}
               </div>
             </div>
@@ -5166,9 +5166,9 @@
                   ${tLogo}
                   <div class="min-w-0">
                     <div class="flex items-center gap-1">
-                      <span class="text-[11px] font-extrabold ${getPlayerNameColorClass(p.name)} truncate">${p.name}</span>
+                      <span class="text-xs font-extrabold ${getPlayerNameColorClass(p.name)} truncate">${p.name}</span>
                     </div>
-                    <span class="text-[9px] font-mono text-gray-400 block leading-none">${tTag}</span>
+                    <span class="text-[10px] font-mono text-gray-300 block leading-none">${tTag}</span>
                   </div>
                 </div>
                 <div class="text-right shrink-0">
@@ -5197,7 +5197,7 @@
         const tooltipText = `${item.player}: ${item.fromTeamName} ➔ ${item.toTeamName}${item.window ? ' (' + item.window + ')' : ''}`;
 
         return `
-          <div class="bg-[#161b22] border border-dark ${sideBorder} rounded-md px-2 py-1 flex items-center justify-between gap-2 text-[11px]" title="${tooltipText.replace(/"/g, '&quot;')}">
+          <div class="bg-[#161b22] border border-dark ${sideBorder} rounded-md px-1.5 py-1 flex items-center justify-between gap-1.5 text-xs" title="${tooltipText.replace(/"/g, '&quot;')}">
             <div class="flex items-center gap-1.5 shrink-0">
               ${fromBadge}
               <span class="text-blue-400 font-black text-xs leading-none">➔</span>
@@ -5223,7 +5223,7 @@
             <div class="flex items-center justify-between px-1">
               <div class="flex items-center gap-1 min-w-0">
                 ${tLogo}
-                <span class="text-[9px] font-black uppercase ${accentText} truncate">Time ${sideNum} • ${shortTag}</span>
+                <span class="text-[10px] font-black uppercase ${accentText} truncate">Time ${sideNum} • ${shortTag}</span>
               </div>
               <span class="text-[9px] font-mono text-gray-500 shrink-0">${allTeamMoves.length}</span>
             </div>
@@ -5235,29 +5235,29 @@
       };
 
       const centerColumnHtml = `
-        <div class="flex flex-col gap-2 min-h-0 overflow-hidden">
-          <!-- Bloco Superior Central: Disputa pelo MVP -->
-          <div class="flex-1 min-h-0 bg-dark-card border border-yellow-500/40 rounded-xl p-2 shadow-xl flex flex-col gap-1.5 overflow-hidden">
-            <div class="bg-[#1f242d] border border-yellow-500/30 rounded-lg px-2 py-1 text-center shrink-0">
-              <span class="text-[10px] font-black uppercase text-yellow-400 flex items-center justify-center gap-1">
+        <div class="grid grid-cols-2 gap-2 min-h-0 overflow-hidden">
+          <!-- Painel Central: Disputa pelo MVP -->
+          <div class="min-w-0 min-h-0 bg-dark-card border border-yellow-500/40 rounded-xl p-1.5 shadow-xl flex flex-col gap-1 overflow-hidden">
+            <div class="bg-[#1f242d] border border-yellow-500/30 rounded-lg px-1.5 py-1 text-center shrink-0">
+              <span class="text-[11px] font-black uppercase text-yellow-300 flex items-center justify-center gap-1">
                 <span>⭐</span> Disputa pelo MVP
               </span>
-              <span class="text-[9px] font-semibold text-gray-400 block leading-tight">MVPs de Rodadas • Jogador Estrela</span>
+              <span class="text-[10px] font-semibold text-gray-300 block leading-tight">MVPs de Rodadas • Jogador Estrela</span>
             </div>
             <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5">
               ${mvpBattleHtml}
             </div>
           </div>
 
-          <!-- Bloco Inferior Central: Mudanças Recentes Unificadas (Time 1 depois Time 2) -->
-          <div class="flex-1 min-h-0 bg-dark-card border border-blue-500/40 rounded-xl p-2 shadow-xl flex flex-col gap-1.5 overflow-hidden">
-            <div class="bg-[#1f242d] border border-dark rounded-lg px-2 py-1 text-center shrink-0">
-              <span class="text-[10px] font-black uppercase text-blue-300 flex items-center justify-center gap-1">
+          <!-- Painel Central: Mudanças Recentes -->
+          <div class="min-w-0 min-h-0 bg-dark-card border border-blue-500/40 rounded-xl p-1.5 shadow-xl flex flex-col gap-1 overflow-hidden">
+            <div class="bg-[#1f242d] border border-dark rounded-lg px-1.5 py-1 text-center shrink-0">
+              <span class="text-[11px] font-black uppercase text-blue-200 flex items-center justify-center gap-1">
                 <span>🔄</span> Mudanças Recentes
               </span>
-              <span class="text-[9px] font-semibold text-gray-400 block leading-tight">Saiu ➔ Entrou • Time 1 e Time 2</span>
+              <span class="text-[10px] font-semibold text-gray-300 block leading-tight">Saiu ➔ Entrou • Time 1 e Time 2</span>
             </div>
-            <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-2 pr-0.5">
+            <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1.5 pr-0.5">
               ${buildTeamChangesGroupHtml(team1, stats1, 1)}
               <div class="border-t border-dark/80 pt-1.5">
                 ${buildTeamChangesGroupHtml(team2, stats2, 2)}
