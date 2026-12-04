@@ -887,44 +887,41 @@
       return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(GCR6_CLOUD_WEB_APP_URL);
     }
 
-    function cloudJsonpSingleAttempt(action, timeoutMs = 25000) {
-      return new Promise((resolve, reject) => {
-        if (!isCloudSyncConfigured()) return reject(new Error('URL do Apps Script ainda não configurada.'));
-        const callbackName = '__gcr6CloudCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-        const script = document.createElement('script');
-        let settled = false;
-        const cleanup = () => {
-          if (script.parentNode) script.parentNode.removeChild(script);
-          try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
-        };
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Tempo limite ao consultar o Google Sheets.'));
-        }, timeoutMs);
-        window[callbackName] = (data) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          cleanup();
-          if (data && (data.ok === true || data.status === 'ok' || (!('ok' in data) && typeof data === 'object'))) {
-            resolve(data);
-          } else {
-            reject(new Error((data && data.error) || 'Falha ao consultar a nuvem.'));
-          }
-        };
-        script.onerror = () => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          cleanup();
-          reject(new Error('Não foi possível acessar o Apps Script.'));
-        };
-        const params = new URLSearchParams({ action, token: GCR6_CLOUD_ACCESS_KEY, callback: callbackName, t: String(Date.now()) });
-        script.src = GCR6_CLOUD_WEB_APP_URL + '?' + params.toString();
-        document.head.appendChild(script);
-      });
+    async function cloudJsonpSingleAttempt(action, timeoutMs = 25000) {
+      if (!isCloudSyncConfigured()) throw new Error('URL do Apps Script ainda não configurada.');
+      const params = new URLSearchParams({ action, token: GCR6_CLOUD_ACCESS_KEY, t: String(Date.now()) });
+      const url = GCR6_CLOUD_WEB_APP_URL + '?' + params.toString();
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' ao consultar o Apps Script.');
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          const jsonpMatch = rawText.match(/^[^(]+\(([\s\S]*)\);?\s*$/);
+          if (jsonpMatch) data = JSON.parse(jsonpMatch[1]);
+          else throw new Error('Resposta inválida do Apps Script.');
+        }
+        if (data && (data.ok === true || data.status === 'ok' || (!('ok' in data) && typeof data === 'object'))) {
+          return data;
+        }
+        throw new Error((data && data.error) || 'Falha ao consultar a nuvem.');
+      } catch (err) {
+        clearTimeout(timer);
+        if (err && err.name === 'AbortError') {
+          throw new Error('Tempo limite ao consultar o Google Sheets.');
+        }
+        throw err;
+      }
     }
 
     async function cloudJsonp(action, retries = 2) {
@@ -6612,7 +6609,10 @@
       dataListaCamps = await fetchCsvData(CSV_URL_LISTA_CAMPS, parseListaCampsCsv);
       dataTransferenciasRaw = await fetchCsvData(CSV_URL_TRANSFERENCIAS, parseTransferenciasCsv);
 
-      label.textContent = `Última sincronização: ${new Date().toLocaleTimeString('pt-BR')}`;
+      const cloudPrefix = cloudSyncReady
+        ? 'Google Sheets conectado'
+        : 'Modo local ativo (nuvem indisponível)';
+      setCloudSyncStatus(`${cloudPrefix} • Atualizado às ${new Date().toLocaleTimeString('pt-BR')}`, !cloudSyncReady);
 
       const lastComp = localStorage.getItem('gcr6_last_comp') || '';
       const lastPhase = localStorage.getItem('gcr6_last_phase') || '';
