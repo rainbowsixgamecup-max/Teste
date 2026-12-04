@@ -887,7 +887,7 @@
       return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(GCR6_CLOUD_WEB_APP_URL);
     }
 
-    function cloudJsonp(action) {
+    function cloudJsonpSingleAttempt(action, timeoutMs = 25000) {
       return new Promise((resolve, reject) => {
         if (!isCloudSyncConfigured()) return reject(new Error('URL do Apps Script ainda não configurada.'));
         const callbackName = '__gcr6CloudCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
@@ -902,14 +902,17 @@
           settled = true;
           cleanup();
           reject(new Error('Tempo limite ao consultar o Google Sheets.'));
-        }, 18000);
+        }, timeoutMs);
         window[callbackName] = (data) => {
           if (settled) return;
           settled = true;
           clearTimeout(timer);
           cleanup();
-          if (data && data.ok) resolve(data);
-          else reject(new Error((data && data.error) || 'Falha ao consultar a nuvem.'));
+          if (data && (data.ok === true || data.status === 'ok' || (!('ok' in data) && typeof data === 'object'))) {
+            resolve(data);
+          } else {
+            reject(new Error((data && data.error) || 'Falha ao consultar a nuvem.'));
+          }
         };
         script.onerror = () => {
           if (settled) return;
@@ -922,6 +925,21 @@
         script.src = GCR6_CLOUD_WEB_APP_URL + '?' + params.toString();
         document.head.appendChild(script);
       });
+    }
+
+    async function cloudJsonp(action, retries = 2) {
+      let lastErr = null;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          return await cloudJsonpSingleAttempt(action, 25000);
+        } catch (err) {
+          lastErr = err;
+          if (attempt < retries) {
+            await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+          }
+        }
+      }
+      throw lastErr || new Error('Falha ao consultar a nuvem.');
     }
 
     function postCloudPayload(payload) {
@@ -1008,31 +1026,36 @@
         return;
       }
       try {
-        const remote = await cloudJsonp('load');
-        if (remote.ranking) {
-          playerPointsStore = remote.ranking.playerPoints || {};
-          starConfig = { ...DEFAULT_STAR_CONFIG, ...(remote.ranking.starConfig || {}) };
+        const remote = await cloudJsonp('load', 2);
+        const rankingData = remote.ranking || (remote.data && remote.data.ranking) || null;
+        const matchesData = Array.isArray(remote.matches)
+          ? remote.matches
+          : (remote.data && Array.isArray(remote.data.matches) ? remote.data.matches : null);
+
+        if (rankingData && typeof rankingData === 'object') {
+          playerPointsStore = rankingData.playerPoints || {};
+          starConfig = { ...DEFAULT_STAR_CONFIG, ...(rankingData.starConfig || {}) };
           localStorage.setItem(STORAGE_KEY_PLAYER_POINTS, JSON.stringify(playerPointsStore));
           localStorage.setItem(STORAGE_KEY_STAR_CONFIG, JSON.stringify(starConfig));
         }
-        if (Array.isArray(remote.matches)) {
-          registeredConfrontos = remote.matches;
+        if (Array.isArray(matchesData)) {
+          registeredConfrontos = matchesData;
           localStorage.setItem('gcr6_match_history', JSON.stringify(registeredConfrontos));
         }
         cloudSyncReady = true;
 
         // Migração inicial: se a nuvem ainda estiver vazia, envia os dados locais existentes.
-        if (!remote.ranking && (Object.keys(playerPointsStore || {}).length || JSON.stringify(starConfig) !== JSON.stringify(DEFAULT_STAR_CONFIG))) {
+        if (!rankingData && (Object.keys(playerPointsStore || {}).length || JSON.stringify(starConfig) !== JSON.stringify(DEFAULT_STAR_CONFIG))) {
           scheduleCloudSave('ranking');
         }
-        if (!Array.isArray(remote.matches) && registeredConfrontos.length) {
+        if (!Array.isArray(matchesData) && registeredConfrontos.length) {
           scheduleCloudSave('matches');
         }
-        setCloudSyncStatus('Google Sheets conectado • ' + new Date().toLocaleTimeString('pt-BR'));
+        setCloudSyncStatus('Google Sheets conectado • ' + new Date().toLocaleTimeString('pt-BR'), false);
       } catch (error) {
         cloudSyncReady = false;
-        console.error('Não foi possível carregar os dados da nuvem:', error);
-        setCloudSyncStatus('Nuvem indisponível; usando os dados locais deste PC.', true);
+        console.warn('Sincronização com a nuvem indisponível no momento:', error);
+        setCloudSyncStatus('Modo local ativo (dados deste PC) • Clique em Atualizar Dados para tentar a nuvem.', false);
       }
     }
 
