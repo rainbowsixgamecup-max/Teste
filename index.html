@@ -721,7 +721,7 @@
             <h2 class="text-lg font-extrabold text-white flex items-center gap-2" id="form-match-title">
               <span>📝</span> Registrar Confronto
             </h2>
-            <p class="text-xs text-gray-400">Digite a competição, a rodada, o resumo do confronto e escolha o Jogador Destaque.</p>
+            <p class="text-xs text-gray-400">Digite a competição, o resumo do confronto e escolha o Jogador Destaque.</p>
           </div>
           <button id="btn-cancel-edit" onclick="cancelMatchEdit()" class="hidden px-3 py-1 bg-gray-700 hover:bg-gray-600 text-white text-xs font-bold rounded-lg transition">
             Cancelar Edição
@@ -739,17 +739,17 @@
               </div>
               <div class="col-span-4">
                 <label class="block text-[11px] font-bold text-gray-300 mb-1">Fase / Etapa</label>
-                <input type="text" id="text-match-phase" placeholder="Ex: Grande Final" class="w-full bg-[#21262d] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-blue-500">
+                <input type="text" id="text-match-phase" placeholder="Ex: Grande Final / Fase 1" class="w-full bg-[#21262d] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-blue-500">
               </div>
               <div class="col-span-3">
                 <label class="block text-[11px] font-bold text-emerald-400 mb-1">Rodada</label>
-                <input type="text" id="text-match-round" placeholder="Ex: 1" class="w-full bg-[#21262d] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-300 focus:outline-none focus:border-emerald-500" title="Ordem da rodada (salva a última digitada e ordena as 5 últimas partidas na aba Estatística)">
+                <input type="text" id="text-match-round" placeholder="Ex: 1" class="w-full bg-[#21262d] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
               </div>
             </div>
 
             <!-- Resumo em Texto (com suporte a TAGs) -->
             <div class="md:col-span-4">
-              <label class="block text-[11px] font-bold text-blue-400 mb-1">Resumo do Confronto (Nomes ou TAGs)</label>
+              <label class="block text-[11px] font-bold text-blue-400 mb-1">Resumo do Confronto (Texto com Nomes ou TAGs)</label>
               <input type="text" id="text-match-desc" oninput="updateMvpPlayerDropdown()" placeholder="Ex: LLL venceu C9 por 2x0 ou Loud 2x1 FaZe" class="w-full bg-[#21262d] border border-dark rounded-lg px-3 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-blue-500">
             </div>
 
@@ -836,7 +836,6 @@
           <table class="w-full text-left">
             <thead class="sticky top-0 z-10 bg-[#1f242d] text-gray-400 text-xs font-bold uppercase">
               <tr>
-                <th class="px-3 py-2.5 text-center w-20">Rodada</th>
                 <th class="px-3 py-2.5">Competição / Fase</th>
                 <th class="px-3 py-2.5 text-right">Time 1</th>
                 <th class="px-3 py-2.5 text-center">Placar</th>
@@ -1169,47 +1168,6 @@
         comp: full,
         phase: (m.phase || 'Fase Geral').trim()
       };
-    }
-
-    function parseRoundSortKey(roundVal) {
-      const str = String(roundVal ?? '').trim();
-      if (!str) return { hasValue: false, num: -Infinity, text: '' };
-      const numMatch = str.match(/-?\d+(?:[.,]\d+)?/);
-      if (numMatch) {
-        return {
-          hasValue: true,
-          num: parseFloat(numMatch[0].replace(',', '.')),
-          text: str.toLowerCase()
-        };
-      }
-      return { hasValue: true, num: -Infinity, text: str.toLowerCase() };
-    }
-
-    function compareMatchesByRoundDesc(a, b, indexMap) {
-      const ra = parseRoundSortKey(a.round);
-      const rb = parseRoundSortKey(b.round);
-
-      if (ra.hasValue && rb.hasValue) {
-        if (ra.num !== -Infinity && rb.num !== -Infinity && ra.num !== rb.num) {
-          return rb.num - ra.num;
-        }
-        if (ra.text !== rb.text) {
-          return rb.text.localeCompare(ra.text, 'pt-BR', { numeric: true });
-        }
-      } else if (ra.hasValue !== rb.hasValue) {
-        return ra.hasValue ? -1 : 1;
-      }
-
-      const idxA = indexMap ? (indexMap.get(a) ?? 0) : 0;
-      const idxB = indexMap ? (indexMap.get(b) ?? 0) : 0;
-      return idxA - idxB;
-    }
-
-    function getMatchesOrderedByRoundDesc(matchesArray) {
-      const list = Array.isArray(matchesArray) ? matchesArray : [];
-      const indexMap = new Map();
-      list.forEach((m, idx) => indexMap.set(m, idx));
-      return list.slice().sort((a, b) => compareMatchesByRoundDesc(a, b, indexMap));
     }
 
     function getTeamInfoByName(teamName) {
@@ -2088,7 +2046,7 @@
           : (isSemTime ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-800 border border-gray-700 text-[11px] text-gray-400">🚫</span>` : '');
         const rookieBadge = getPlayerRookieBadgeHtml(entry.name, entry.team);
         const nameColorClass = getPlayerNameColorClass(entry.name);
-        const safeName = entry.name.replace(/'/g, "\\'");
+        const safeName = entry.name.replace(/'/g, "\'");
 
         return `
           <tr class="hover:bg-dark-hover/50 transition">
@@ -3056,7 +3014,7 @@
 
       filteredWindows.forEach(w => {
         const isSelected = rookieCutoffWindow === w;
-        const safeW = w.replace(/'/g, "\\'");
+        const safeW = w.replace(/'/g, "\'");
         html += `
           <button type="button" onclick="selectRookieCutoffWindow('${safeW}')" class="w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-bold transition border ${
             isSelected
@@ -4345,258 +4303,312 @@
                   </div>
                 </div>
               </div>
-              <div class="text-right bg-[#161b22] px-3 py-1.5 rounded-lg border border-dark shrink-0">
-                <span class="block text-[10px] text-gray-400 uppercase font-bold">Títulos</span>
-                <span class="text-xl font-black text-yellow-400 font-mono">${team.titles}</span>
+              <div class="text-right bg-[#161b22] px-3 py-1.5 rounded-xl border border-dark shrink-0">
+                <span class="block text-[10px] uppercase font-bold text-gray-400">Títulos</span>
+                <span class="text-2xl font-black text-yellow-400 font-mono leading-tight">${team.titles}</span>
               </div>
             </div>
 
-            <div class="px-4 py-2.5 bg-[#161b22]/80 border-b border-dark flex items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-gray-400 flex items-center gap-1.5 shrink-0"><span>🌟</span> Craque / Destaque:</span>
-              <span class="font-extrabold ${getPlayerNameColorClass(team.starPlayer, accentColor)} text-right">${team.starPlayer || 'Não definido'}</span>
-            </div>
-
-            <div class="w-full overflow-x-hidden">
-              <table class="w-full text-left">
-                <thead class="bg-[#161b22] border-b border-dark text-gray-400 text-[11px] uppercase font-bold">
-                  <tr>
-                    <th class="px-3.5 py-2.5">Jogador</th>
-                    <th class="px-2.5 py-2.5 text-center">Nat.</th>
-                    <th class="px-3 py-2.5 text-right">Títulos</th>
-                    <th class="px-3.5 py-2.5 text-right">MVPs</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-dark text-gray-200">${playerRows}</tbody>
-              </table>
+            <div class="p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between text-xs font-bold text-gray-300 uppercase tracking-wider px-0.5">
+                <span>👥 Composição / Elenco</span>
+                <span class="${accentColor} font-extrabold">${players.length} ${players.length === 1 ? 'jogador' : 'jogadores'}</span>
+              </div>
+              <div class="overflow-x-auto border border-dark rounded-xl bg-[#161b22]">
+                <table class="w-full text-left">
+                  <thead class="bg-[#1f242d] border-b border-dark text-gray-400 text-[11px] uppercase font-bold">
+                    <tr>
+                      <th class="px-3.5 py-2.5">Jogador</th>
+                      <th class="px-2.5 py-2.5 text-center">Naturalidade</th>
+                      <th class="px-3 py-2.5 text-right">Títulos</th>
+                      <th class="px-3.5 py-2.5 text-right">MVPs</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-dark text-gray-200">${playerRows}</tbody>
+                </table>
+              </div>
             </div>
           </div>
         `;
       }
 
-      container.innerHTML = buildTeamCardHtml(team1, players1, 'text-blue-400', 'border-blue-500/40') +
-                            buildTeamCardHtml(team2, players2, 'text-red-400', 'border-red-500/40');
+      const card1Html = buildTeamCardHtml(team1, players1, "text-blue-400", "border-blue-500/60");
+      const card2Html = buildTeamCardHtml(team2, players2, "text-red-400", "border-red-500/60");
 
-      const { compPhaseMap, allAvailableKeys, allDirectMatches } = getCurrentH2HCompPhaseMap();
-      const orderedDirectMatches = getMatchesOrderedByRoundDesc(allDirectMatches);
+      container.innerHTML = `
+        <div>${card1Html}</div>
+        <div>${card2Html}</div>
+      `;
 
-      const filteredMatches = orderedDirectMatches.filter(m => {
-        if (selectedH2HKeys.has('ALL')) return true;
-        const { comp, phase } = getMatchCompAndPhase(m);
-        return selectedH2HKeys.has(`${comp}::${phase}`);
-      });
-
+      // Cálculo das Estatísticas do Confronto (Painel Independente 2 - Enxuto e Sem Espaços Vazios)
+      const { allDirectMatches } = getCurrentH2HCompPhaseMap();
       const isAllSelected = selectedH2HKeys.has('ALL');
-      let buttonLabel = 'Competições / Fases (Todas)';
-      if (!isAllSelected) {
-        if (selectedH2HKeys.size === 0) buttonLabel = 'Nenhuma selecionada';
-        else buttonLabel = `${selectedH2HKeys.size} selec.`;
-      }
 
-      let totalGames = filteredMatches.length;
+      const filteredMatches = isAllSelected 
+        ? allDirectMatches 
+        : allDirectMatches.filter(m => {
+            const { comp, phase } = getMatchCompAndPhase(m);
+            return selectedH2HKeys.has(`${comp}::${phase}`);
+          });
+
       let wins1 = 0, wins2 = 0, draws = 0;
-      let mapsWon1 = 0, mapsWon2 = 0;
-      let roundsWon1 = 0, roundsWon2 = 0;
-
-      const mapStats = {};
+      const locationStats = {};
       const mvpCounts = {};
 
       filteredMatches.forEach(m => {
-        const isT1First = m.team1.toLowerCase().trim() === name1.toLowerCase().trim();
-        const s1 = isT1First ? parseInt(m.score1) : parseInt(m.score2);
-        const s2 = isT1First ? parseInt(m.score2) : parseInt(m.score1);
+        const s1 = parseInt(m.score1, 10);
+        const s2 = parseInt(m.score2, 10);
+        const isT1First = (m.team1 || '').toLowerCase().trim() === name1.toLowerCase().trim();
 
-        mapsWon1 += isNaN(s1) ? 0 : s1;
-        mapsWon2 += isNaN(s2) ? 0 : s2;
-
-        if (s1 > s2) wins1++;
-        else if (s2 > s1) wins2++;
-        else draws++;
-
-        if (m.mvp && m.mvp !== '-' && m.mvp.trim() !== '') {
-          const p = m.mvp.trim();
-          mvpCounts[p] = (mvpCounts[p] || 0) + 1;
+        if (s1 === s2) {
+          draws++;
+        } else if ((s1 > s2 && isT1First) || (s2 > s1 && !isT1First)) {
+          wins1++;
+        } else {
+          wins2++;
         }
 
-        if (m.maps && m.maps.length > 0) {
+        if (m.maps && Array.isArray(m.maps)) {
           m.maps.forEach(mp => {
-            const ms1 = isT1First ? parseInt(mp.score1) : parseInt(mp.score2);
-            const ms2 = isT1First ? parseInt(mp.score2) : parseInt(mp.score1);
+            const locName = (mp.location || 'Local Não Especificado').trim();
+            if (!locationStats[locName]) {
+              locationStats[locName] = { location: locName, total: 0, wins1: 0, wins2: 0, draws: 0 };
+            }
+            locationStats[locName].total += 1;
 
-            roundsWon1 += isNaN(ms1) ? 0 : ms1;
-            roundsWon2 += isNaN(ms2) ? 0 : ms2;
+            const winDesc = (mp.winner || '').toLowerCase();
+            const t1Norm = name1.toLowerCase();
+            const t2Norm = name2.toLowerCase();
+            const tag1Norm = (team1.tag && team1.tag !== '-' ? team1.tag : '').toLowerCase();
+            const tag2Norm = (team2.tag && team2.tag !== '-' ? team2.tag : '').toLowerCase();
 
-            const mName = (mp.map || '').trim();
-            if (mName) {
-              if (!mapStats[mName]) {
-                mapStats[mName] = { played: 0, w1: 0, w2: 0, d: 0 };
-              }
-              mapStats[mName].played++;
-              if (ms1 > ms2) mapStats[mName].w1++;
-              else if (ms2 > ms1) mapStats[mName].w2++;
-              else mapStats[mName].d++;
+            const matchT1 = winDesc.includes(t1Norm) || (tag1Norm && new RegExp(`(?:^|\\b)${escapeRegExp(tag1Norm)}(?:$|\\b)`, 'i').test(mp.winner || ''));
+            const matchT2 = winDesc.includes(t2Norm) || (tag2Norm && new RegExp(`(?:^|\\b)${escapeRegExp(tag2Norm)}(?:$|\\b)`, 'i').test(mp.winner || ''));
+
+            if (matchT1 && !matchT2) {
+              locationStats[locName].wins1 += 1;
+            } else if (matchT2 && !matchT1) {
+              locationStats[locName].wins2 += 1;
+            } else {
+              locationStats[locName].draws += 1;
             }
           });
         }
+
+        if (m.mvp && m.mvp.trim()) {
+          const playerName = m.mvp.trim();
+          const pObj = dataJogadores.find(j => j.name.toLowerCase().trim() === playerName.toLowerCase());
+          const currentTeam = pObj ? pObj.team : '';
+
+          if (!mvpCounts[playerName]) {
+            mvpCounts[playerName] = {
+              name: playerName,
+              count: 0,
+              currentTeam: currentTeam,
+              matchTeam: m.mvpTeam || currentTeam,
+              matchTeamLogo: m.mvpTeamLogo || getTeamLogoByName(m.mvpTeam || currentTeam)
+            };
+          }
+          mvpCounts[playerName].count += 1;
+        }
       });
 
-      const pct1 = totalGames > 0 ? Math.round((wins1 / totalGames) * 100) : 0;
-      const pct2 = totalGames > 0 ? Math.round((wins2 / totalGames) * 100) : 0;
+      const eligibleGoldenPlayers = Object.values(mvpCounts).filter(p => {
+        const cTeam = (p.currentTeam || '').toLowerCase().trim();
+        const t1 = name1.toLowerCase().trim();
+        const t2 = name2.toLowerCase().trim();
+        return cTeam === t1 || cTeam === t2;
+      }).sort((a, b) => b.count - a.count);
 
-      const sortedMvps = Object.entries(mvpCounts).sort((a, b) => b[1] - a[1]);
-      const mvpListHtml = sortedMvps.length > 0
-        ? sortedMvps.map(([player, count]) => `
-            <span class="bg-yellow-500/15 text-yellow-300 border border-yellow-500/30 px-2 py-0.5 rounded font-bold text-[11px] flex items-center gap-1">
-              <span>⭐</span> <span class="${getPlayerNameColorClass(player, 'text-yellow-300')}">${player}</span> <span class="text-white font-mono">(${count}x)</span>
-            </span>
-          `).join('')
-        : `<span class="text-[11px] text-gray-500">Sem MVPs registrados</span>`;
+      const goldenPlayer = eligibleGoldenPlayers.length > 0 && eligibleGoldenPlayers[0].count > 0 ? eligibleGoldenPlayers[0] : null;
 
-      const sortedMaps = Object.entries(mapStats).sort((a, b) => b[1].played - a[1].played);
-      let mapSummaryHtml = '';
-      if (sortedMaps.length > 0) {
-        mapSummaryHtml = sortedMaps.map(([mName, st]) => {
-          const w1Pct = st.played > 0 ? Math.round((st.w1 / st.played) * 100) : 0;
-          const w2Pct = st.played > 0 ? Math.round((st.w2 / st.played) * 100) : 0;
-          return `
-            <div class="bg-[#161b22] border border-dark px-2 py-1.5 rounded flex items-center justify-between text-[11px] gap-1.5">
-              <span class="font-bold text-gray-200 truncate" title="${mName}">${mName} <span class="text-gray-500 font-normal">(${st.played})</span></span>
-              <div class="flex items-center gap-1.5 font-mono font-bold shrink-0">
-                <span class="text-blue-400">${shortTag1} ${st.w1} (${w1Pct}%)</span>
-                <span class="text-gray-600">|</span>
-                <span class="text-red-400">${shortTag2} ${st.w2} (${w2Pct}%)</span>
-              </div>
+      let goldenPlayerDisplayHtml = '<span class="text-xs font-extrabold text-gray-300">Nenhum</span>';
+      let goldenPlayerLogoHtml = '<span class="text-xs">⭐</span>';
+
+      if (goldenPlayer) {
+        const matchLogoUrl = goldenPlayer.matchTeamLogo || getTeamLogoByName(goldenPlayer.matchTeam);
+        goldenPlayerLogoHtml = matchLogoUrl ? createLogoHtml(matchLogoUrl, "w-4 h-4") : '<span class="text-xs">⭐</span>';
+
+        const pObjCurrent = dataJogadores.find(j => j.name.toLowerCase().trim() === goldenPlayer.name.toLowerCase().trim());
+        const currentTeamName = pObjCurrent ? pObjCurrent.team : goldenPlayer.currentTeam;
+        const currentLogoUrl = getTeamLogoByName(currentTeamName);
+        const currentLogoHtml = currentLogoUrl ? createLogoHtml(currentLogoUrl, "w-3.5 h-3.5") : '';
+
+        const hasChangedTeam = currentTeamName && goldenPlayer.matchTeam && currentTeamName.toLowerCase().trim() !== goldenPlayer.matchTeam.toLowerCase().trim();
+
+        const goldenColorClass = getPlayerNameColorClass(goldenPlayer.name);
+        const goldenStarsHtml = getPlayerStarsBadgeHtml(goldenPlayer.name, true);
+        if (hasChangedTeam) {
+          goldenPlayerDisplayHtml = `
+            <div class="flex items-center gap-1 truncate">
+              <span class="text-xs font-extrabold ${goldenColorClass} truncate">${goldenPlayer.name}</span>
+              ${goldenStarsHtml}
+              <span class="flex items-center border-l border-dark pl-1 shrink-0" title="Time Atual: ${currentTeamName}">
+                ${currentLogoHtml}
+              </span>
             </div>
           `;
-        }).join('');
-      } else {
-        mapSummaryHtml = `<p class="text-[11px] text-gray-500 text-center py-1">Nenhum mapa detalhado.</p>`;
+        } else {
+          goldenPlayerDisplayHtml = `<div class="flex items-center gap-1 truncate"><span class="text-xs font-extrabold ${goldenColorClass} truncate">${goldenPlayer.name}</span>${goldenStarsHtml}</div>`;
+        }
       }
 
-      let recentRows = filteredMatches.map(m => {
-        const isT1First = m.team1.toLowerCase().trim() === name1.toLowerCase().trim();
-        const s1 = isT1First ? parseInt(m.score1) : parseInt(m.score2);
-        const s2 = isT1First ? parseInt(m.score2) : parseInt(m.score1);
-        const compLabel = m.competition || 'Campeonato';
-        const roundTag = m.round ? `<span class="text-[10px] font-mono font-bold text-emerald-400 mr-1">[R${m.round}]</span>` : '';
+      // Destaques Individuais Enxutos (Sem espaços vazios sobrando)
+      const goldenAndStarStripHtml = `
+        <div class="bg-[#1f242d]/70 border border-yellow-500/30 rounded-lg p-1.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 bg-yellow-500/15 border border-yellow-500/40 px-2.5 py-1.5 rounded-md">
+            <div class="flex items-center gap-1.5 min-w-0">
+              ${goldenPlayerLogoHtml}
+              <span class="text-[10px] uppercase font-black text-yellow-400 shrink-0">Jogador de Ouro:</span>
+              <div class="min-w-0">${goldenPlayerDisplayHtml}</div>
+            </div>
+            <span class="text-xs font-black text-yellow-300 font-mono bg-black/30 px-1.5 py-0.5 rounded shrink-0">${goldenPlayer ? goldenPlayer.count + 'x' : '0x'}</span>
+          </div>
 
-        let resBadge = '';
-        if (s1 > s2) resBadge = `<span class="text-blue-400 font-extrabold text-[11px]">${shortTag1}</span>`;
-        else if (s2 > s1) resBadge = `<span class="text-red-400 font-extrabold text-[11px]">${shortTag2}</span>`;
-        else resBadge = `<span class="text-gray-400 font-bold text-[11px]">EMP</span>`;
-
-        const mvpBadge = (m.mvp && m.mvp !== '-') ? `<span class="text-yellow-400 font-bold text-[11px] truncate max-w-[90px]" title="${m.mvp}">⭐ ${m.mvp}</span>` : '';
-
-        let mapsBreakdownHtml = '';
-        if (m.maps && m.maps.length > 0) {
-          mapsBreakdownHtml = `<div class="flex flex-wrap gap-1 mt-1">`;
-          m.maps.forEach(mp => {
-            const ms1 = isT1First ? parseInt(mp.score1) : parseInt(mp.score2);
-            const ms2 = isT1First ? parseInt(mp.score2) : parseInt(mp.score1);
-            const colorClass = ms1 > ms2 ? 'text-blue-300 border-blue-500/30' : (ms2 > ms1 ? 'text-red-300 border-red-500/30' : 'text-gray-300 border-gray-600/40');
-            mapsBreakdownHtml += `<span class="text-[10px] font-mono bg-[#161b22] border ${colorClass} px-1.5 py-0.5 rounded">${mp.map}: ${ms1}x${ms2}</span>`;
-          });
-          mapsBreakdownHtml += `</div>`;
-        }
-
-        return `
-          <div class="bg-[#161b22] px-2.5 py-1.5 rounded border border-dark space-y-1">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="text-[11px] font-bold text-blue-400 truncate max-w-[130px]" title="${compLabel}">${roundTag}${compLabel}</span>
-              <div class="flex items-center gap-1 font-mono font-black shrink-0">
-                <span class="text-blue-300 text-[11px]">${shortTag1}</span>
-                <span class="text-white bg-[#21262d] px-1.5 py-0.5 rounded text-xs">${s1} x ${s2}</span>
-                <span class="text-red-300 text-[11px]">${shortTag2}</span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${mvpBadge}
-                ${resBadge}
+          <div class="grid grid-cols-2 gap-1.5">
+            <div class="flex items-center gap-1.5 bg-[#161b22] border border-dark px-2 py-1 rounded-md min-w-0">
+              ${createLogoHtml(team1.logo, "w-4 h-4")}
+              <div class="min-w-0">
+                <span class="text-[8px] uppercase font-black text-blue-400 block leading-none">Estrela (${shortTag1})</span>
+                <div class="flex items-center gap-1 mt-0.5 truncate">
+                  <span class="text-[11px] font-bold ${team1.starPlayer ? getPlayerNameColorClass(team1.starPlayer) : 'text-white'} truncate">${team1.starPlayer || 'Não informado'}</span>
+                  ${team1.starPlayer ? getPlayerStarsBadgeHtml(team1.starPlayer, true) : ''}
+                </div>
               </div>
             </div>
-            ${mapsBreakdownHtml}
+
+            <div class="flex items-center gap-1.5 bg-[#161b22] border border-dark px-2 py-1 rounded-md min-w-0">
+              ${createLogoHtml(team2.logo, "w-4 h-4")}
+              <div class="min-w-0">
+                <span class="text-[8px] uppercase font-black text-red-400 block leading-none">Estrela (${shortTag2})</span>
+                <div class="flex items-center gap-1 mt-0.5 truncate">
+                  <span class="text-[11px] font-bold ${team2.starPlayer ? getPlayerNameColorClass(team2.starPlayer) : 'text-white'} truncate">${team2.starPlayer || 'Não informado'}</span>
+                  ${team2.starPlayer ? getPlayerStarsBadgeHtml(team2.starPlayer, true) : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Grade Compacta para até 25 Locais / Mapas com números bem legíveis (text-xs)
+      const locationList = Object.values(locationStats).sort((a, b) => b.total - a.total || a.location.localeCompare(b.location));
+      
+      let locationGridHtml = locationList.map(loc => {
+        const total = loc.total || 1;
+        const pct1 = Math.round((loc.wins1 / total) * 100);
+        const pctDraw = Math.round((loc.draws / total) * 100);
+        const pct2 = Math.max(0, 100 - pct1 - pctDraw);
+
+        const c1 = loc.wins1 > loc.wins2 ? 'text-blue-300 font-black' : 'text-gray-400 font-bold';
+        const c2 = loc.wins2 > loc.wins1 ? 'text-red-300 font-black' : 'text-gray-400 font-bold';
+
+        return `
+          <div class="bg-[#1f242d] border border-dark hover:border-gray-600 transition rounded-md px-2 py-1.5 flex flex-col gap-1" title="${loc.location} • ${shortTag1}: ${loc.wins1}V | ${loc.draws}E | ${shortTag2}: ${loc.wins2}V (${loc.total}x)">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-extrabold text-white truncate">${loc.location}</span>
+              <span class="text-xs font-mono font-extrabold text-emerald-300 shrink-0">${loc.total}x</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-mono ${c1} min-w-[14px] text-left shrink-0 leading-none">${loc.wins1}</span>
+              <div class="flex-1 h-1.5 bg-[#161b22] rounded-full overflow-hidden flex">
+                <div style="width: ${pct1}%" class="bg-blue-500 h-full"></div>
+                ${pctDraw > 0 ? `<div style="width: ${pctDraw}%" class="bg-amber-400 h-full"></div>` : ''}
+                <div style="width: ${pct2}%" class="bg-red-500 h-full"></div>
+              </div>
+              <span class="text-xs font-mono ${c2} min-w-[14px] text-right shrink-0 leading-none">${loc.wins2}</span>
+            </div>
           </div>
         `;
       }).join('');
 
+      if (locationList.length === 0) {
+        locationGridHtml = `<div class="col-span-full py-2.5 px-2 text-center text-[11px] text-gray-500 font-medium bg-[#1f242d]/40 border border-dark rounded-lg">Nenhum mapa específico detalhado.</div>`;
+      }
+
+      const compSearchFilterHtml = `
+        <div class="relative w-full" id="h2h-comp-filter-wrapper">
+          <button type="button" onclick="toggleH2HDropdown()" class="w-full bg-[#21262d] border border-dark hover:border-blue-500/60 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-white flex items-center justify-between shadow-sm">
+            <span class="flex items-center gap-1.5 truncate">
+              <span>🎯</span> Competições / Fases (${isAllSelected ? 'Todas' : selectedH2HKeys.size + ' Sel.'})
+            </span>
+            <span class="text-[10px] text-gray-400">▼</span>
+          </button>
+
+          <div id="comp-dropdown-menu" class="${isH2HDropdownOpen ? '' : 'hidden'} absolute left-0 right-0 top-full mt-1 bg-[#161b22] border border-dark rounded-xl shadow-2xl p-2.5 z-50 space-y-2 max-h-72 overflow-y-auto custom-scroll">
+            <input type="text" id="input-search-comp" oninput="onH2HCompSearchInput(this.value)" placeholder="Pesquisar competição ou fase..." value="${compSearchQuery.replace(/"/g, '&quot;')}" class="w-full bg-[#21262d] border border-dark rounded-lg px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500">
+            <div id="h2h-comp-list-container" class="space-y-1.5"></div>
+          </div>
+        </div>
+      `;
+
+      const totalH2H = wins1 + draws + wins2;
+      const barPct1 = totalH2H > 0 ? Math.round((wins1 / totalH2H) * 100) : 33.3;
+      const barPctDraw = totalH2H > 0 ? Math.round((draws / totalH2H) * 100) : 33.4;
+      const barPct2 = totalH2H > 0 ? Math.max(0, 100 - barPct1 - barPctDraw) : 33.3;
+
       h2hContainer.innerHTML = `
         <!-- Cabeçalho Enxuto do Painel de Estatísticas -->
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dark pb-2">
-          <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-            <span>📊</span> Estatísticas do Confronto
-          </h3>
+        <div class="flex items-center justify-between gap-2 border-b border-dark pb-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            ${createLogoHtml(team1.logo, "w-4 h-4")}
+            <h3 class="text-xs font-extrabold text-white uppercase tracking-wider truncate">
+              Estatísticas (${shortTag1} vs ${shortTag2})
+            </h3>
+            ${createLogoHtml(team2.logo, "w-4 h-4")}
+          </div>
 
-          <div class="relative" id="h2h-comp-filter-wrapper">
-            <button type="button" onclick="toggleH2HDropdown()" class="bg-[#21262d] border border-dark hover:border-blue-500/60 rounded-lg px-2.5 py-1 text-[11px] font-bold text-white flex items-center gap-1.5 shadow-sm">
-              <span>🎯</span>
-              <span class="max-w-[140px] truncate">${buttonLabel}</span>
-              <span class="text-[10px] text-gray-400">▼</span>
-            </button>
-            
-            <div id="comp-dropdown-menu" class="${isH2HDropdownOpen ? '' : 'hidden'} absolute right-0 top-full mt-1 bg-[#161b22] border border-dark rounded-xl shadow-2xl p-2.5 z-50 space-y-2 w-72 max-h-72 overflow-y-auto custom-scroll">
-              <input type="text" id="input-search-comp" value="${compSearchQuery}" oninput="onH2HCompSearchInput(this.value)" placeholder="Pesquisar competição ou fase..." class="w-full bg-[#21262d] border border-dark rounded-lg px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500">
-              <div id="h2h-comp-list-container" class="space-y-1.5"></div>
+          <span class="text-xs font-black text-blue-300 bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 rounded-md font-mono shrink-0">
+            ${filteredMatches.length} ${filteredMatches.length === 1 ? 'jogo' : 'jogos'}
+          </span>
+        </div>
+
+        <!-- Filtro de Competições / Fases -->
+        ${compSearchFilterHtml}
+
+        <!-- Placar Geral Compacto (Sem lacunas vazias) -->
+        <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-2 space-y-1.5">
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="bg-blue-500/15 border border-blue-500/30 px-2 py-1 rounded-md">
+              <div class="flex items-center justify-center gap-1">
+                ${createLogoHtml(team1.logo, "w-3.5 h-3.5")}
+                <span class="text-[9px] font-bold text-blue-400 uppercase">Vit. ${shortTag1}</span>
+              </div>
+              <span class="text-lg font-black text-white font-mono leading-tight block">${wins1}</span>
+            </div>
+            <div class="bg-amber-500/15 border border-amber-500/30 px-2 py-1 rounded-md">
+              <span class="text-[9px] font-bold text-amber-400 uppercase block">Empates</span>
+              <span class="text-lg font-black text-white font-mono leading-tight block">${draws}</span>
+            </div>
+            <div class="bg-red-500/15 border border-red-500/30 px-2 py-1 rounded-md">
+              <div class="flex items-center justify-center gap-1">
+                <span class="text-[9px] font-bold text-red-400 uppercase">Vit. ${shortTag2}</span>
+                ${createLogoHtml(team2.logo, "w-3.5 h-3.5")}
+              </div>
+              <span class="text-lg font-black text-white font-mono leading-tight block">${wins2}</span>
             </div>
           </div>
-        </div>
-
-        <!-- Linha Compacta de 4 Métricas -->
-        <div class="grid grid-cols-4 gap-1.5 text-center">
-          <div class="bg-[#1f242d] py-1.5 px-1 rounded-lg border border-dark">
-            <span class="block text-[9px] text-gray-400 font-bold uppercase">Jogos</span>
-            <span class="text-base font-black text-white font-mono leading-tight">${totalGames}</span>
-          </div>
-          <div class="bg-blue-500/10 py-1.5 px-1 rounded-lg border border-blue-500/30">
-            <span class="block text-[9px] text-blue-300 font-bold uppercase truncate">${shortTag1}</span>
-            <span class="text-base font-black text-blue-400 font-mono leading-tight">${wins1} <span class="text-[10px]">(${pct1}%)</span></span>
-          </div>
-          <div class="bg-red-500/10 py-1.5 px-1 rounded-lg border border-red-500/30">
-            <span class="block text-[9px] text-red-300 font-bold uppercase truncate">${shortTag2}</span>
-            <span class="text-base font-black text-red-400 font-mono leading-tight">${wins2} <span class="text-[10px]">(${pct2}%)</span></span>
-          </div>
-          <div class="bg-gray-500/10 py-1.5 px-1 rounded-lg border border-gray-500/30">
-            <span class="block text-[9px] text-gray-300 font-bold uppercase">Empates</span>
-            <span class="text-base font-black text-gray-200 font-mono leading-tight">${draws}</span>
+          <div class="w-full h-1.5 bg-[#161b22] rounded-full overflow-hidden flex">
+            <div style="width: ${barPct1}%" class="bg-blue-500 h-full transition-all"></div>
+            <div style="width: ${barPctDraw}%" class="bg-amber-400 h-full transition-all"></div>
+            <div style="width: ${barPct2}%" class="bg-red-500 h-full transition-all"></div>
           </div>
         </div>
 
-        <!-- Mapas e Rounds em Linha Única -->
-        <div class="grid grid-cols-2 gap-1.5 text-center text-[11px]">
-          <div class="bg-[#161b22] px-2 py-1.5 rounded-lg border border-dark flex items-center justify-between">
-            <span class="text-gray-400 font-bold">🗺️ Mapas</span>
-            <span class="font-mono font-extrabold text-white"><span class="text-blue-400">${mapsWon1}</span> x <span class="text-red-400">${mapsWon2}</span></span>
-          </div>
-          <div class="bg-[#161b22] px-2 py-1.5 rounded-lg border border-dark flex items-center justify-between">
-            <span class="text-gray-400 font-bold">🔥 Rounds</span>
-            <span class="font-mono font-extrabold text-white"><span class="text-blue-400">${roundsWon1}</span> x <span class="text-red-400">${roundsWon2}</span></span>
-          </div>
-        </div>
+        <!-- Destaques Individuais Compactos -->
+        ${goldenAndStarStripHtml}
 
-        <!-- MVPs no Confronto -->
-        <div class="bg-[#1f242d]/70 border border-dark p-2 rounded-lg space-y-1.5">
-          <span class="text-[11px] font-bold text-yellow-400 flex items-center gap-1">
-            <span>⭐</span> MVPs no Confronto:
-          </span>
-          <div class="flex flex-wrap gap-1.5">
-            ${mvpListHtml}
-          </div>
-        </div>
-
-        <!-- Aproveitamento por Mapa / Local -->
-        <div class="bg-[#1f242d]/70 border border-dark p-2 rounded-lg space-y-1.5">
-          <span class="text-[11px] font-bold text-gray-300 flex items-center gap-1">
-            <span>🗺️</span> Aproveitamento por Mapa:
-          </span>
-          <div class="space-y-1 max-h-40 overflow-y-auto custom-scroll pr-0.5">
-            ${mapSummaryHtml}
-          </div>
-        </div>
-
-        <!-- Jogos Registrados -->
+        <!-- Desempenho por Local / Mapa (Grade Compacta com números nítidos) -->
         <div class="space-y-1.5">
-          <span class="text-[11px] font-bold text-gray-400 block">📜 Confrontos Diretos (${filteredMatches.length}):</span>
-          ${filteredMatches.length > 0 
-            ? `<div class="space-y-1.5 max-h-56 overflow-y-auto custom-scroll pr-0.5">${recentRows}</div>` 
-            : `<p class="text-[11px] text-gray-500 text-center py-2 bg-[#161b22] rounded-lg border border-dark">Nenhum confronto registrado para o filtro.</p>`
-          }
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-[11px] font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1">
+              <span>📍</span> Mapas / Locais
+            </h4>
+            <span class="text-xs font-mono bg-[#1f242d] border border-dark px-2 py-0.5 rounded text-gray-300 font-bold">${locationList.length} ${locationList.length === 1 ? 'local' : 'locais'}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3 gap-1.5">
+            ${locationGridHtml}
+          </div>
         </div>
       `;
 
@@ -4604,7 +4616,7 @@
     }
 
     /* =========================================================================
-       ABA ESTATÍSTICA (DESEMPENHO GERAL DAS 2 EQUIPES + DISPUTA PELO MVP)
+       ABA ESTATÍSTICA (COMPARAÇÃO DIVIDIDA AO MEIO, SEM SCROLL NA TELA)
     ========================================================================= */
     function setupEstatisticaOptions() {
       const teamNames = Array.from(new Set(dataListaTimes.map(t => t.name))).sort();
@@ -4616,7 +4628,7 @@
       if (input1 && selectedStatsTeam1) input1.value = selectedStatsTeam1;
       if (input2 && selectedStatsTeam2) input2.value = selectedStatsTeam2;
 
-      updateStatsCompDropdownOptions();
+      renderStatsCompFilterDropdown();
       renderEstatistica();
     }
 
@@ -4633,45 +4645,51 @@
     }
 
     function renderStatsTeamDropdownOptions(teamNum) {
-      const inputVal = (document.getElementById(`stats-input-team-${teamNum}`)?.value || '').toLowerCase().trim();
+      const inputEl = document.getElementById(`stats-input-team-${teamNum}`);
       const listEl = document.getElementById(`stats-list-team-${teamNum}`);
-      if (!listEl) return;
+      if (!inputEl || !listEl) return;
 
-      const filtered = dataListaTimes.filter(t => {
-        const nameMatch = (t.name || '').toLowerCase().includes(inputVal);
-        const tagMatch = (t.tag || '').toLowerCase().includes(inputVal);
-        const playerMatch = dataJogadores.some(j =>
-          (j.team || '').toLowerCase().trim() === (t.name || '').toLowerCase().trim() &&
-          (j.name || '').toLowerCase().includes(inputVal)
-        );
-        return nameMatch || tagMatch || playerMatch;
+      const rawVal = (inputEl.value || '').trim();
+      const inputVal = normalizePlayerPointKey(rawVal);
+
+      const results = [];
+      dataListaTimes.forEach(t => {
+        const nameNorm = normalizePlayerPointKey(t.name);
+        const tagNorm = normalizePlayerPointKey(t.tag);
+        const roster = dataJogadores.filter(j => normalizePlayerPointKey(j.team) === nameNorm);
+        const matchedPlayers = inputVal
+          ? roster.filter(j => normalizePlayerPointKey(j.name).includes(inputVal))
+          : [];
+
+        const nameMatch = !inputVal || nameNorm.includes(inputVal);
+        const tagMatch = !inputVal || (tagNorm && tagNorm.includes(inputVal));
+
+        if (nameMatch || tagMatch || matchedPlayers.length > 0) {
+          results.push({
+            team: t,
+            matchedPlayerNames: (!nameMatch && !tagMatch) ? matchedPlayers.map(p => p.name) : []
+          });
+        }
       });
 
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="p-3 text-xs text-gray-500 text-center font-bold">Nenhum time ou jogador encontrado para "${inputVal}"</div>`;
+      if (results.length === 0) {
+        listEl.innerHTML = `<div class="p-3 text-xs text-gray-500 text-center font-bold">Nenhum time ou jogador encontrado para "${rawVal}"</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(t => {
-        const logo = createLogoHtml(t.logo, "w-6 h-6");
-        const safeName = t.name.replace(/'/g, "\\'");
-        const matchingPlayers = inputVal
-          ? dataJogadores
-              .filter(j => (j.team || '').toLowerCase().trim() === (t.name || '').toLowerCase().trim() && (j.name || '').toLowerCase().includes(inputVal))
-              .map(j => j.name)
-          : [];
-        const matchedPlayerTag = matchingPlayers.length > 0
-          ? `<span class="text-[10px] font-bold text-emerald-300 block truncate">🎮 ${matchingPlayers.join(', ')}</span>`
+      listEl.innerHTML = results.map(({ team: t, matchedPlayerNames }) => {
+        const logo = createLogoHtml(t.logo, "w-5 h-5");
+        const safeName = t.name.replace(/'/g, "\'");
+        const matchedBadge = matchedPlayerNames.length > 0
+          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">🎮 ${matchedPlayerNames.join(', ')}</span>`
           : '';
 
         return `
-          <div onclick="selectTeamForStats(${teamNum}, '${safeName}')" class="px-3 py-2 hover:bg-dark-hover flex items-center justify-between cursor-pointer transition gap-2">
+          <div onclick="selectTeamForEstatistica(${teamNum}, '${safeName}')" class="px-3 py-2 hover:bg-dark-hover flex items-center justify-between cursor-pointer transition gap-2">
             <div class="flex items-center gap-2 min-w-0">
               ${logo}
-              <div class="min-w-0">
-                <span class="text-xs font-bold text-white block truncate">${t.name}</span>
-                ${matchedPlayerTag}
-              </div>
+              <span class="text-xs font-bold text-white truncate">${t.name}</span>
+              ${matchedBadge}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700">${t.tag || '-'}</span>
@@ -4682,1002 +4700,64 @@
       }).join('');
     }
 
-    function selectTeamForStats(teamNum, teamName) {
+    function selectTeamForEstatistica(teamNum, teamName) {
       if (teamNum === 1) {
         selectedStatsTeam1 = teamName;
-        selectedStatsMapSide1 = '';
         localStorage.setItem('gcr6_stats_team1', teamName);
-        const inp1 = document.getElementById('stats-input-team-1');
-        if (inp1) inp1.value = teamName;
+        const inp = document.getElementById('stats-input-team-1');
+        if (inp) inp.value = teamName;
       } else {
         selectedStatsTeam2 = teamName;
-        selectedStatsMapSide2 = '';
         localStorage.setItem('gcr6_stats_team2', teamName);
-        const inp2 = document.getElementById('stats-input-team-2');
-        if (inp2) inp2.value = teamName;
+        const inp = document.getElementById('stats-input-team-2');
+        if (inp) inp.value = teamName;
       }
       document.getElementById(`stats-list-team-${teamNum}`)?.classList.add('hidden');
       renderEstatistica();
     }
 
-    function toggleStatsMapSelection(sideNum, mapName) {
-      if (sideNum === 1) {
-        selectedStatsMapSide1 = (selectedStatsMapSide1 === mapName) ? '' : mapName;
-      } else {
-        selectedStatsMapSide2 = (selectedStatsMapSide2 === mapName) ? '' : mapName;
-      }
-      renderEstatistica();
-    }
-
     function toggleStatsCompDropdown() {
       const dd = document.getElementById('dropdown-stats-comp-filter');
-      if (dd) {
-        dd.classList.toggle('hidden');
-        if (!dd.classList.contains('hidden')) {
-          updateStatsCompDropdownOptions();
-          setTimeout(() => document.getElementById('input-search-stats-comp')?.focus(), 10);
+      if (!dd) return;
+      dd.classList.toggle('hidden');
+      if (!dd.classList.contains('hidden')) {
+        const searchInput = document.getElementById('input-search-stats-comp');
+        if (searchInput) {
+          searchInput.value = statsCompSearchQuery;
+          setTimeout(() => searchInput.focus(), 10);
         }
+        renderStatsCompFilterDropdown();
       }
     }
 
     function onStatsCompSearchInput(val) {
       statsCompSearchQuery = val;
-      updateStatsCompDropdownOptions();
+      renderStatsCompFilterDropdown();
     }
 
-    function getAllStatsCompPhaseMap() {
-      const compPhaseMap = {};
-      registeredConfrontos.forEach(m => {
-        const { comp, phase } = getMatchCompAndPhase(m);
-        if (!compPhaseMap[comp]) compPhaseMap[comp] = new Set();
-        compPhaseMap[comp].add(phase);
-      });
-
-      const allAvailableKeys = [];
-      Object.keys(compPhaseMap).sort().forEach(comp => {
-        Array.from(compPhaseMap[comp]).sort().forEach(phase => {
-          allAvailableKeys.push(`${comp}::${phase}`);
-        });
-      });
-
-      return { compPhaseMap, allAvailableKeys };
-    }
-
-    function toggleStatsCompGroup(compName, allAvailableKeys = []) {
-      const compPrefix = `${compName}::`;
-      const compKeys = allAvailableKeys.filter(k => k.startsWith(compPrefix));
-      const isAllGlobal = selectedStatsCompKeys.has('ALL');
-
-      if (isAllGlobal) {
-        selectedStatsCompKeys = new Set(allAvailableKeys.filter(k => !k.startsWith(compPrefix)));
-      } else {
-        const allCompSelected = compKeys.every(k => selectedStatsCompKeys.has(k));
-        if (allCompSelected) {
-          compKeys.forEach(k => selectedStatsCompKeys.delete(k));
-        } else {
-          compKeys.forEach(k => selectedStatsCompKeys.add(k));
-        }
-        if (allAvailableKeys.length > 0 && selectedStatsCompKeys.size === allAvailableKeys.length) {
-          selectedStatsCompKeys = new Set(['ALL']);
-        }
-      }
-      updateStatsCompDropdownOptions();
-      renderEstatistica();
-    }
-
-    function toggleStatsCompKeySelection(key, allAvailableKeys = []) {
-      if (key === 'ALL') {
-        if (selectedStatsCompKeys.has('ALL')) {
-          selectedStatsCompKeys.clear();
-        } else {
-          selectedStatsCompKeys = new Set(['ALL']);
-        }
-      } else {
-        if (selectedStatsCompKeys.has('ALL')) {
-          selectedStatsCompKeys = new Set(allAvailableKeys);
-        }
-        if (selectedStatsCompKeys.has(key)) {
-          selectedStatsCompKeys.delete(key);
-        } else {
-          selectedStatsCompKeys.add(key);
-        }
-        if (allAvailableKeys.length > 0 && selectedStatsCompKeys.size === allAvailableKeys.length) {
-          selectedStatsCompKeys = new Set(['ALL']);
-        }
-      }
-      updateStatsCompDropdownOptions();
-      renderEstatistica();
-    }
-
-    function updateStatsCompDropdownOptions() {
+    function renderStatsCompFilterDropdown() {
       const container = document.getElementById('container-stats-comp-options');
       const label = document.getElementById('label-stats-comp-filter');
       if (!container || !label) return;
 
-      const { compPhaseMap, allAvailableKeys } = getAllStatsCompPhaseMap();
-      const isAll = selectedStatsCompKeys.has('ALL');
-      const q = statsCompSearchQuery.toLowerCase().trim();
-      const keysParamStr = `[${allAvailableKeys.map(k => `'${k.replace(/'/g, "\\'")}'`).join(',')}]`;
+      const { compPhaseMap, allKeys } = getTableCompPhaseStructure();
+      const isAllSelected = selectedStatsCompKeys.has('ALL');
 
-      label.textContent = isAll
+      label.textContent = isAllSelected
         ? 'Competições / Fases (Todas)'
-        : (selectedStatsCompKeys.size === 0 ? 'Nenhuma selecionada' : `Filtro (${selectedStatsCompKeys.size} selec.)`);
+        : `Competições / Fases (${selectedStatsCompKeys.size}/${allKeys.length})`;
+
+      const q = statsCompSearchQuery.toLowerCase().trim();
 
       let html = `
         <label class="flex items-center gap-2 text-xs font-extrabold text-blue-400 bg-[#1f242d] p-2 rounded-lg cursor-pointer border border-blue-500/30">
-          <input type="checkbox" ${isAll ? 'checked' : ''} onchange="toggleStatsCompKeySelection('ALL', ${keysParamStr})" class="rounded accent-blue-600">
-          <span>Todas as Competições e Fases</span>
-        </label>
-        <div class="space-y-1.5">
-      `;
-
-      let hasAnyResult = false;
-      Object.keys(compPhaseMap).sort().forEach(comp => {
-        const phases = Array.from(compPhaseMap[comp]).sort();
-        const compMatchesSearch = !q || comp.toLowerCase().includes(q);
-        const matchingPhases = compMatchesSearch ? phases : phases.filter(p => p.toLowerCase().includes(q));
-
-        if (matchingPhases.length > 0) {
-          hasAnyResult = true;
-          const compKeys = phases.map(p => `${comp}::${p}`);
-          const isCompChecked = isAll || (compKeys.length > 0 && compKeys.every(k => selectedStatsCompKeys.has(k)));
-          const safeComp = comp.replace(/'/g, "\\'");
-
-          html += `
-            <div class="bg-[#1f242d]/60 border border-dark p-2 rounded-lg space-y-1">
-              <label class="flex items-center gap-2 text-xs font-extrabold text-white cursor-pointer hover:text-blue-300">
-                <input type="checkbox" ${isCompChecked ? 'checked' : ''} onchange="toggleStatsCompGroup('${safeComp}', ${keysParamStr})" class="rounded accent-blue-600">
-                <span class="truncate">🏆 ${comp}</span>
-              </label>
-              <div class="pl-5 space-y-1 border-l border-dark/80 ml-1.5">
-          `;
-
-          matchingPhases.forEach(phase => {
-            const key = `${comp}::${phase}`;
-            const isChecked = isAll || selectedStatsCompKeys.has(key);
-            html += `
-              <label class="flex items-center gap-2 text-[11px] font-semibold text-gray-300 hover:text-white cursor-pointer">
-                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleStatsCompKeySelection('${key.replace(/'/g, "\\'")}', ${keysParamStr})" class="rounded accent-blue-600">
-                <span class="truncate">${phase}</span>
-              </label>
-            `;
-          });
-
-          html += `</div></div>`;
-        }
-      });
-
-      if (!hasAnyResult) {
-        html += `<div class="p-2 text-center text-xs text-gray-500">Nenhuma competição encontrada.</div>`;
-      }
-      html += `</div>`;
-      container.innerHTML = html;
-    }
-
-    function computeTeamOverallStats(teamName) {
-      const targetNorm = (teamName || '').toLowerCase().trim();
-      const teamInfo = getTeamInfoByName(teamName) || { name: teamName, logo: '', tag: '-', region: '-', titles: 0 };
-      const roster = dataJogadores.filter(j => (j.team || '').toLowerCase().trim() === targetNorm);
-      const rosterNamesSet = new Set(roster.map(j => (j.name || '').toLowerCase().trim()));
-
-      const matchesOrdered = getMatchesOrderedByRoundDesc(registeredConfrontos);
-
-      const teamMatches = matchesOrdered.filter(m => {
-        const t1 = (m.team1 || '').toLowerCase().trim();
-        const t2 = (m.team2 || '').toLowerCase().trim();
-        if (t1 !== targetNorm && t2 !== targetNorm) return false;
-
-        if (!selectedStatsCompKeys.has('ALL')) {
-          const { comp, phase } = getMatchCompAndPhase(m);
-          if (!selectedStatsCompKeys.has(`${comp}::${phase}`)) return false;
-        }
-        return true;
-      });
-
-      let wins = 0, losses = 0, draws = 0;
-      let mapsWon = 0, mapsLost = 0;
-      let roundsWon = 0, roundsLost = 0;
-      const mapBreakdown = {};
-      const mvpCounts = {};
-      const last5Games = [];
-
-      teamMatches.forEach((m, idx) => {
-        const isT1 = (m.team1 || '').toLowerCase().trim() === targetNorm;
-        const sOwn = isT1 ? (parseInt(m.score1) || 0) : (parseInt(m.score2) || 0);
-        const sOpp = isT1 ? (parseInt(m.score2) || 0) : (parseInt(m.score1) || 0);
-        const oppName = isT1 ? (m.team2 || 'Adversário') : (m.team1 || 'Adversário');
-        const oppTag = getTeamTagByName(oppName) || oppName;
-
-        mapsWon += sOwn;
-        mapsLost += sOpp;
-
-        let resultCode = 'E';
-        if (sOwn > sOpp) { wins++; resultCode = 'V'; }
-        else if (sOwn < sOpp) { losses++; resultCode = 'D'; }
-        else { draws++; resultCode = 'E'; }
-
-        if (idx < 5) {
-          last5Games.push({
-            code: resultCode,
-            score: `${sOwn}x${sOpp}`,
-            opponent: oppName,
-            oppTag,
-            round: m.round || '',
-            comp: m.competition || ''
-          });
-        }
-
-        if (m.mvp && m.mvp !== '-' && m.mvp.trim() !== '') {
-          const mvpName = m.mvp.trim();
-          const mvpNorm = mvpName.toLowerCase();
-          // Considera o MVP da equipe se o jogador estiver no elenco atual ou se a equipe venceu o confronto
-          if (rosterNamesSet.has(mvpNorm) || sOwn > sOpp) {
-            mvpCounts[mvpName] = (mvpCounts[mvpName] || 0) + 1;
-          }
-        }
-
-        if (m.maps && m.maps.length > 0) {
-          m.maps.forEach(mp => {
-            const msOwn = isT1 ? (parseInt(mp.score1) || 0) : (parseInt(mp.score2) || 0);
-            const msOpp = isT1 ? (parseInt(mp.score2) || 0) : (parseInt(mp.score1) || 0);
-
-            roundsWon += msOwn;
-            roundsLost += msOpp;
-
-            const mName = (mp.map || '').trim();
-            if (mName) {
-              if (!mapBreakdown[mName]) {
-                mapBreakdown[mName] = { played: 0, wins: 0, losses: 0, draws: 0, roundsWon: 0, roundsLost: 0 };
-              }
-              mapBreakdown[mName].played++;
-              mapBreakdown[mName].roundsWon += msOwn;
-              mapBreakdown[mName].roundsLost += msOpp;
-              if (msOwn > msOpp) mapBreakdown[mName].wins++;
-              else if (msOwn < msOpp) mapBreakdown[mName].losses++;
-              else mapBreakdown[mName].draws++;
-            }
-          });
-        }
-      });
-
-      const totalGames = teamMatches.length;
-      const winRate = totalGames > 0 ? Math.round((wins / totalGames) * 100) : 0;
-
-      const sortedMaps = Object.entries(mapBreakdown)
-        .map(([name, st]) => ({
-          name,
-          ...st,
-          winRate: st.played > 0 ? Math.round((st.wins / st.played) * 100) : 0
-        }))
-        .sort((a, b) => b.played - a.played || b.winRate - a.winRate);
-
-      const sortedMvps = Object.entries(mvpCounts)
-        .map(([name, count]) => ({ name, count }))
-        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-
-      const rosterSorted = roster.slice().sort((a, b) => {
-        const ptsDiff = getPlayerPoints(b.name) - getPlayerPoints(a.name);
-        if (ptsDiff !== 0) return ptsDiff;
-        return (b.mvps || 0) - (a.mvps || 0) || (b.titles || 0) - (a.titles || 0) || a.name.localeCompare(b.name);
-      });
-
-      return {
-        teamInfo,
-        roster: rosterSorted,
-        totalGames,
-        wins,
-        losses,
-        draws,
-        winRate,
-        mapsWon,
-        mapsLost,
-        roundsWon,
-        roundsLost,
-        sortedMaps,
-        sortedMvps,
-        last5Games
-      };
-    }
-
-    function renderEstatistica() {
-      const body = document.getElementById('container-estatistica-body');
-      if (!body) return;
-
-      const name1 = selectedStatsTeam1 || (dataListaTimes[0] ? dataListaTimes[0].name : '');
-      const name2 = selectedStatsTeam2 || (dataListaTimes[1] ? dataListaTimes[1].name : '');
-
-      const st1 = computeTeamOverallStats(name1);
-      const st2 = computeTeamOverallStats(name2);
-
-      function buildTeamStatsSideHtml(st, sideNum) {
-        const isLeft = sideNum === 1;
-        const borderAccent = isLeft ? 'border-blue-500/50' : 'border-red-500/50';
-        const badgeAccent = isLeft ? 'bg-blue-500/20 text-blue-300 border-blue-500/30' : 'bg-red-500/20 text-red-300 border-red-500/30';
-        const accentText = isLeft ? 'text-blue-400' : 'text-red-400';
-        const selectedMapName = isLeft ? selectedStatsMapSide1 : selectedStatsMapSide2;
-        const logoHtml = createLogoHtml(st.teamInfo.logo, "w-9 h-9");
-        const teamStarsBadge = getTeamStarsBadgeHtml(st.teamInfo.name, true);
-        const leagueName = getLeagueByTeamOrRegion(st.teamInfo.name, st.teamInfo.region);
-
-        const last5Html = st.last5Games.length > 0
-          ? st.last5Games.map((g, gIdx) => {
-              const styleMap = {
-                'V': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50',
-                'D': 'bg-red-500/20 text-red-300 border-red-500/50',
-                'E': 'bg-gray-500/20 text-gray-300 border-gray-500/50'
-              };
-              const fullLabel = g.code === 'V' ? 'Vitória' : (g.code === 'D' ? 'Derrota' : 'Empate');
-              const roundInfo = g.round ? ` • Rodada ${g.round}` : '';
-              const titleText = `${gIdx === 0 ? '[Mais recente] ' : ''}${fullLabel} (${g.score}) vs ${g.opponent}${roundInfo}${g.comp ? ' • ' + g.comp : ''}`;
-              return `<span class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-black border ${styleMap[g.code] || styleMap['E']} cursor-help" title="${titleText.replace(/"/g, '&quot;')}">${g.code}</span>`;
-            }).join('')
-          : `<span class="text-[10px] text-gray-500 italic">Sem jogos</span>`;
-
-        const mapsHtml = st.sortedMaps.length > 0
-          ? st.sortedMaps.map(mp => {
-              const barColor = mp.winRate >= 60 ? 'bg-emerald-500' : (mp.winRate >= 45 ? 'bg-blue-500' : 'bg-red-500');
-              const isSelected = selectedMapName === mp.name;
-              const safeMapArg = mp.name.replace(/'/g, "\\'");
-              const cardHighlightClass = isSelected
-                ? (isLeft
-                    ? 'bg-blue-500/15 border-2 border-blue-400 ring-1 ring-blue-400/50 shadow-md shadow-blue-500/10'
-                    : 'bg-red-500/15 border-2 border-red-400 ring-1 ring-red-400/50 shadow-md shadow-red-500/10')
-                : 'bg-[#161b22] border border-dark hover:border-gray-500';
-              return `
-                <div onclick="toggleStatsMapSelection(${sideNum}, '${safeMapArg}')" class="${cardHighlightClass} rounded-lg px-2 py-1.5 space-y-1 cursor-pointer transition select-none" title="Clique para ${isSelected ? 'desmarcar' : 'destacar'} ${mp.name}">
-                  <div class="flex items-center justify-between gap-1 text-[11px]">
-                    <span class="font-extrabold ${isSelected ? (isLeft ? 'text-blue-200' : 'text-red-200') : 'text-gray-200'} truncate flex items-center gap-1" title="${mp.name}">
-                      ${isSelected ? `<span class="text-[10px]">📌</span>` : ''}
-                      <span class="truncate">${mp.name}</span>
-                    </span>
-                    <div class="flex items-center gap-1.5 font-mono font-bold shrink-0 text-[10px]">
-                      <span class="text-gray-400">${mp.played}J</span>
-                      <span class="text-emerald-400">${mp.wins}V</span>
-                      <span class="text-red-400">${mp.losses}D</span>
-                      <span class="${accentText}">${mp.winRate}%</span>
-                    </div>
-                  </div>
-                  <div class="w-full h-1.5 bg-[#21262d] rounded-full overflow-hidden">
-                    <div class="h-full ${barColor} rounded-full" style="width: ${mp.winRate}%"></div>
-                  </div>
-                </div>
-              `;
-            }).join('')
-          : `<div class="text-[11px] text-gray-500 text-center py-3">Sem mapas registrados</div>`;
-
-        const rosterHtml = st.roster.length > 0
-          ? st.roster.map(p => {
-              const rookieBadge = getPlayerRookieBadgeHtml(p.name, st.teamInfo.name);
-              const starsBadge = getPlayerStarsBadgeHtml(p.name, true);
-              const pts = getPlayerPoints(p.name);
-              const mvpInFiltered = st.sortedMvps.find(m => m.name.toLowerCase() === p.name.toLowerCase());
-              const mvpTag = mvpInFiltered
-                ? `<span class="text-[10px] font-mono font-extrabold text-yellow-300 bg-yellow-500/15 border border-yellow-500/30 px-1.5 py-0.5 rounded shrink-0">⭐ ${mvpInFiltered.count}x</span>`
-                : `<span class="text-[10px] font-mono text-gray-500 shrink-0">${pts} pts</span>`;
-
-              return `
-                <div class="bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    ${rookieBadge}
-                    <span class="font-extrabold ${getPlayerNameColorClass(p.name)} truncate">${p.name}</span>
-                    ${starsBadge}
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${(p.naturalidade || 'N/I').toUpperCase()}</span>
-                    ${mvpTag}
-                  </div>
-                </div>
-              `;
-            }).join('')
-          : `<div class="text-[11px] text-gray-500 text-center py-3">Sem jogadores cadastrados</div>`;
-
-        return `
-          <div class="lg:col-span-5 bg-dark-card border-2 ${borderAccent} rounded-xl p-3 shadow-xl flex flex-col min-h-0 overflow-hidden gap-2">
-            
-            <!-- Cabeçalho Compacto do Time -->
-            <div class="bg-[#1f242d] border border-dark rounded-lg px-3 py-2 flex items-center justify-between gap-2 shrink-0">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${logoHtml}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <h3 class="text-sm font-extrabold text-white truncate">${st.teamInfo.name}</h3>
-                    ${teamStarsBadge}
-                  </div>
-                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                    <span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-gray-800 text-gray-300 border border-gray-700">${st.teamInfo.tag || '-'}</span>
-                    <span class="text-[10px] font-bold px-1.5 py-0.2 rounded ${badgeAccent}">${st.teamInfo.region || '-'}</span>
-                    ${leagueName ? `<span class="text-[10px] font-semibold text-emerald-300 truncate">• ${leagueName}</span>` : ''}
-                  </div>
-                </div>
-              </div>
-              <div class="text-right shrink-0 bg-[#161b22] border border-dark px-2.5 py-1 rounded-lg">
-                <span class="block text-[9px] font-bold text-gray-400 uppercase">Aproveit.</span>
-                <span class="text-base font-black ${accentText} font-mono leading-tight">${st.winRate}%</span>
-              </div>
-            </div>
-
-            <!-- Indicadores Gerais em Linha Única -->
-            <div class="grid grid-cols-5 gap-1.5 text-center shrink-0">
-              <div class="bg-[#161b22] border border-dark rounded-lg py-1 px-1">
-                <span class="block text-[9px] text-gray-400 font-bold uppercase">Jogos</span>
-                <span class="text-sm font-black text-white font-mono">${st.totalGames}</span>
-              </div>
-              <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-lg py-1 px-1">
-                <span class="block text-[9px] text-emerald-300 font-bold uppercase">Vitórias</span>
-                <span class="text-sm font-black text-emerald-400 font-mono">${st.wins}</span>
-              </div>
-              <div class="bg-red-500/10 border border-red-500/30 rounded-lg py-1 px-1">
-                <span class="block text-[9px] text-red-300 font-bold uppercase">Derrotas</span>
-                <span class="text-sm font-black text-red-400 font-mono">${st.losses}</span>
-              </div>
-              <div class="bg-gray-500/10 border border-gray-500/30 rounded-lg py-1 px-1">
-                <span class="block text-[9px] text-gray-300 font-bold uppercase">Empates</span>
-                <span class="text-sm font-black text-gray-200 font-mono">${st.draws}</span>
-              </div>
-              <div class="bg-[#161b22] border border-dark rounded-lg py-1 px-1">
-                <span class="block text-[9px] text-yellow-400 font-bold uppercase">Títulos</span>
-                <span class="text-sm font-black text-yellow-300 font-mono">${st.teamInfo.titles || 0}</span>
-              </div>
-            </div>
-
-            <!-- Mapas + Rounds + Últimos 5 Jogos -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px] shrink-0">
-              <div class="bg-[#161b22] border border-dark rounded-lg px-2.5 py-1 flex items-center justify-between">
-                <span class="text-gray-400 font-bold">🗺️ Mapas</span>
-                <span class="font-mono font-extrabold text-white"><span class="text-emerald-400">${st.mapsWon}V</span> • <span class="text-red-400">${st.mapsLost}D</span></span>
-              </div>
-              <div class="bg-[#161b22] border border-dark rounded-lg px-2.5 py-1 flex items-center justify-between">
-                <span class="text-gray-400 font-bold">🔥 Rounds</span>
-                <span class="font-mono font-extrabold text-white"><span class="text-emerald-400">${st.roundsWon}G</span> • <span class="text-red-400">${st.roundsLost}P</span></span>
-              </div>
-              <div class="bg-[#161b22] border border-dark rounded-lg px-2.5 py-1 flex items-center justify-between gap-1.5" title="Últimos 5 jogos ordenados por Rodada (esquerda = mais recente)">
-                <span class="text-gray-400 font-bold shrink-0">🕒 Últ. 5</span>
-                <div class="flex items-center gap-1">${last5Html}</div>
-              </div>
-            </div>
-
-            <!-- Conteúdo Interno Dividido: Desempenho por Mapa & Elenco Atual -->
-            <div class="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-hidden">
-              <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-2 flex flex-col min-h-0 overflow-hidden">
-                <span class="text-[10px] font-extrabold text-gray-300 uppercase mb-1.5 shrink-0 flex items-center justify-between">
-                  <span>🗺️ Desempenho por Mapa</span>
-                  <span class="text-gray-500 font-mono">${st.sortedMaps.length}</span>
-                </span>
-                <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1.5 pr-0.5">
-                  ${mapsHtml}
-                </div>
-              </div>
-
-              <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-2 flex flex-col min-h-0 overflow-hidden">
-                <span class="text-[10px] font-extrabold text-gray-300 uppercase mb-1.5 shrink-0 flex items-center justify-between">
-                  <span>🛡️ Composição Atual</span>
-                  <span class="text-gray-500 font-mono">${st.roster.length}</span>
-                </span>
-                <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5">
-                  ${rosterHtml}
-                </div>
-              </div>
-            </div>
-
-          </div>
-        `;
-      }
-
-      // Coluna Central: Disputa pelo MVP entre os jogadores das duas equipes selecionadas
-      const mvpContenders = [];
-      const seenPlayers = new Set();
-
-      const addContendersFromTeam = (st, side) => {
-        const playersMap = new Map();
-        st.roster.forEach(p => {
-          playersMap.set(p.name.toLowerCase().trim(), {
-            name: p.name,
-            teamName: st.teamInfo.name,
-            teamTag: getShortTeamTag(st.teamInfo),
-            side,
-            filteredMvps: 0,
-            totalMvps: p.mvps || 0,
-            points: getPlayerPoints(p.name)
-          });
-        });
-
-        st.sortedMvps.forEach(m => {
-          const k = m.name.toLowerCase().trim();
-          if (playersMap.has(k)) {
-            playersMap.get(k).filteredMvps = m.count;
-          } else {
-            playersMap.set(k, {
-              name: m.name,
-              teamName: st.teamInfo.name,
-              teamTag: getShortTeamTag(st.teamInfo),
-              side,
-              filteredMvps: m.count,
-              totalMvps: getPlayerInfoByName(m.name)?.mvps || m.count,
-              points: getPlayerPoints(m.name)
-            });
-          }
-        });
-
-        playersMap.forEach((val, key) => {
-          const uniqueKey = `${side}::${key}`;
-          if (!seenPlayers.has(uniqueKey)) {
-            seenPlayers.add(uniqueKey);
-            mvpContenders.push(val);
-          }
-        });
-      };
-
-      addContendersFromTeam(st1, 1);
-      addContendersFromTeam(st2, 2);
-
-      mvpContenders.sort((a, b) =>
-        b.filteredMvps - a.filteredMvps ||
-        b.totalMvps - a.totalMvps ||
-        b.points - a.points ||
-        a.name.localeCompare(b.name)
-      );
-
-      const mvpRaceHtml = mvpContenders.length > 0
-        ? mvpContenders.map((c, idx) => {
-            const sideColor = c.side === 1 ? 'text-blue-400 border-blue-500/40 bg-blue-500/10' : 'text-red-400 border-red-500/40 bg-red-500/10';
-            const medal = idx === 0 ? '👑' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `<span class="text-[10px] font-mono text-gray-500">${idx + 1}º</span>`));
-            return `
-              <div class="bg-[#161b22] border border-dark rounded-lg px-2 py-1.5 flex items-center justify-between gap-1.5">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="w-4 text-center shrink-0 text-xs">${medal}</span>
-                  <div class="min-w-0">
-                    <span class="text-[11px] font-extrabold ${getPlayerNameColorClass(c.name)} block truncate">${c.name}</span>
-                    <span class="text-[9px] font-mono font-bold px-1 rounded border ${sideColor}">${c.teamTag}</span>
-                  </div>
-                </div>
-                <div class="text-right shrink-0">
-                  <span class="block text-xs font-black text-yellow-400 font-mono leading-tight">⭐ ${c.filteredMvps}x</span>
-                  <span class="block text-[9px] text-gray-500 font-mono">${c.points} pts</span>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : `<div class="text-[11px] text-gray-500 text-center py-4">Nenhum candidato a MVP</div>`;
-
-      const centerMvpColumnHtml = `
-        <div class="lg:col-span-2 bg-dark-card border border-yellow-500/40 rounded-xl p-2.5 shadow-xl flex flex-col min-h-0 overflow-hidden gap-2">
-          <div class="bg-[#1f242d] border border-yellow-500/30 rounded-lg px-2 py-1.5 text-center shrink-0">
-            <span class="block text-[11px] font-black text-yellow-400 tracking-wide">⭐ DISPUTA MVP</span>
-            <span class="block text-[9px] text-gray-400 font-semibold">Ranking entre as equipes</span>
-          </div>
-          <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1.5 pr-0.5">
-            ${mvpRaceHtml}
-          </div>
-        </div>
-      `;
-
-      body.innerHTML = buildTeamStatsSideHtml(st1, 1) + centerMvpColumnHtml + buildTeamStatsSideHtml(st2, 2);
-    }
-
-    /* =========================================================================
-       SISTEMA DE REGISTRO INTELIGENTE POR TEXTO + TAGS + EDIÇÃO + MAPAS + MVP + FILTRO
-    ========================================================================= */
-    function updateRegisteredMapsDatalist() {
-      const datalist = document.getElementById('registered-maps-list');
-      if (!datalist) return;
-
-      const mapSet = new Set(DEFAULT_R6_MAPS);
-      registeredConfrontos.forEach(m => {
-        if (m.maps && Array.isArray(m.maps)) {
-          m.maps.forEach(mp => {
-            if (mp.map && mp.map.trim()) mapSet.add(mp.map.trim());
-          });
-        }
-      });
-
-      const sortedMaps = Array.from(mapSet).sort((a, b) => a.localeCompare(b));
-      datalist.innerHTML = sortedMaps.map(mapName => `<option value="${mapName}"></option>`).join('');
-    }
-
-    function addMapRow(mapName = '', s1 = '', s2 = '') {
-      const container = document.getElementById('map-rows-container');
-      const row = document.createElement('div');
-      row.className = "map-row grid grid-cols-12 gap-2 items-center bg-[#161b22] p-2 rounded-lg border border-dark";
-      row.innerHTML = `
-        <div class="col-span-5 sm:col-span-6">
-          <input type="text" list="registered-maps-list" value="${mapName}" placeholder="Nome do Mapa / Local (ex: Banco, Oregon...)" class="map-name-input w-full bg-[#21262d] border border-dark rounded px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500">
-        </div>
-        <div class="col-span-3 sm:col-span-2">
-          <input type="number" min="0" value="${s1}" placeholder="Time 1" class="map-s1-input w-full bg-[#21262d] border border-dark rounded px-2 py-1 text-xs font-extrabold text-center text-white focus:outline-none focus:border-blue-500">
-        </div>
-        <div class="col-span-3 sm:col-span-2">
-          <input type="number" min="0" value="${s2}" placeholder="Time 2" class="map-s2-input w-full bg-[#21262d] border border-dark rounded px-2 py-1 text-xs font-extrabold text-center text-white focus:outline-none focus:border-blue-500">
-        </div>
-        <div class="col-span-1 sm:col-span-2 flex justify-end">
-          <button type="button" onclick="this.closest('.map-row').remove()" class="text-xs text-red-400 hover:text-red-300 font-bold px-2 py-1" title="Remover mapa">✖</button>
-        </div>
-      `;
-      container.appendChild(row);
-    }
-
-    function parseSmartMatchText(text) {
-      if (!text || !text.trim()) return null;
-      const clean = text.trim();
-      const scoreMatch = clean.match(/(\d+)\s*(?:[xX\-:]|a|A)\s*(\d+)/);
-      if (!scoreMatch) return null;
-
-      const score1 = parseInt(scoreMatch[1], 10);
-      const score2 = parseInt(scoreMatch[2], 10);
-      const scoreIndex = clean.indexOf(scoreMatch[0]);
-
-      const beforePart = clean.slice(0, scoreIndex).trim();
-      const afterPart = clean.slice(scoreIndex + scoreMatch[0].length).trim();
-
-      let team1 = '', team2 = '';
-      const allKnownTeams = [...dataListaTimes, ...dataTimes];
-
-      function resolveTeamName(rawText) {
-        if (!rawText) return '';
-        let cleaned = rawText
-          .replace(/\b(ganhou|venceu|derrotou|bateu|superou|perdeu|empatou|por|contra|vs|versus|sobre|do|da|dos|das|o|a|os|as|em|no|na|com|placar|de)\b/gi, ' ')
-          .replace(/[^\w\sÀ-ÿ\-\.]/g, '')
-          .replace(/\s+/g, ' ')
-          .trim();
-
-        const norm = cleaned.toLowerCase();
-        if (!norm) return '';
-
-        const exactTagMatch = allKnownTeams.find(t => t.tag && t.tag.toLowerCase().trim() === norm);
-        if (exactTagMatch) return exactTagMatch.name;
-
-        const exactNameMatch = allKnownTeams.find(t => t.name.toLowerCase().trim() === norm);
-        if (exactNameMatch) return exactNameMatch.name;
-
-        const partialMatch = allKnownTeams.find(t => t.name.toLowerCase().includes(norm) || norm.includes(t.name.toLowerCase()));
-        if (partialMatch) return partialMatch.name;
-
-        return cleaned;
-      }
-
-      if (beforePart && afterPart) {
-        team1 = resolveTeamName(beforePart);
-        team2 = resolveTeamName(afterPart);
-      } else if (beforePart && !afterPart) {
-        const sortedTeams = [...allKnownTeams].sort((a, b) => b.name.length - a.name.length);
-        let foundEntities = [];
-        let tempText = beforePart;
-
-        sortedTeams.forEach(t => {
-          const escName = escapeRegExp(t.name);
-          const regName = new RegExp(`(^|\\s)${escName}(\\s|$)`, 'i');
-          const mName = tempText.match(regName);
-          if (mName) {
-            const idx = tempText.toLowerCase().indexOf(t.name.toLowerCase());
-            if (!foundEntities.some(f => f.name.toLowerCase() === t.name.toLowerCase())) {
-              foundEntities.push({ name: t.name, idx });
-              tempText = tempText.slice(0, idx) + ' '.repeat(t.name.length) + tempText.slice(idx + t.name.length);
-            }
-          }
-
-          if (t.tag && t.tag.length >= 2) {
-            const escTag = escapeRegExp(t.tag);
-            const regTag = new RegExp(`(^|\\s)${escTag}(\\s|$)`, 'i');
-            const mTag = tempText.match(regTag);
-            if (mTag) {
-              const idx = mTag.index + mTag[1].length;
-              if (!foundEntities.some(f => f.name.toLowerCase() === t.name.toLowerCase())) {
-                foundEntities.push({ name: t.name, idx });
-                tempText = tempText.slice(0, idx) + ' '.repeat(t.tag.length) + tempText.slice(idx + t.tag.length);
-              }
-            }
-          }
-        });
-
-        foundEntities.sort((a, b) => a.idx - b.idx);
-
-        if (foundEntities.length >= 2) {
-          team1 = foundEntities[0].name;
-          team2 = foundEntities[1].name;
-        } else {
-          const splitByVerbs = beforePart.split(/\s+(?:venceu|ganhou\s+de|ganhou\s+da|ganhou\s+do|derrotou|bateu|superou|perdeu\s+para|perdeu\s+pro|perdeu\s+pra|empatou\s+com|contra|vs|versus)\s+/i);
-          if (splitByVerbs.length >= 2) {
-            team1 = resolveTeamName(splitByVerbs[0]);
-            team2 = resolveTeamName(splitByVerbs[1]);
-          }
-        }
-      }
-
-      if (!team1 || !team2) return null;
-      return { team1, score1, score2, team2 };
-    }
-
-    function updateMvpPlayerDropdown() {
-      const desc = document.getElementById('text-match-desc').value;
-      const parsed = parseSmartMatchText(desc);
-      const datalist = document.getElementById('mvp-players-list');
-      datalist.innerHTML = '';
-
-      let candidatePlayers = [];
-      if (parsed) {
-        const p1 = dataJogadores.filter(j => j.team.toLowerCase().trim() === parsed.team1.toLowerCase().trim());
-        const p2 = dataJogadores.filter(j => j.team.toLowerCase().trim() === parsed.team2.toLowerCase().trim());
-        candidatePlayers = [...p1, ...p2];
-      } else {
-        candidatePlayers = [...dataJogadores];
-      }
-
-      candidatePlayers.forEach(j => {
-        const opt = document.createElement('option');
-        opt.value = j.name;
-        opt.textContent = `${j.name} (${j.team})`;
-        datalist.appendChild(opt);
-      });
-    }
-
-    function pickRandomMvp(winnerOnly = false) {
-      const desc = document.getElementById('text-match-desc').value;
-      const parsed = parseSmartMatchText(desc);
-
-      if (!parsed) {
-        alert("⚠️ Escreva primeiro o resumo do confronto (ex: LLL venceu C9 por 2x0) para que eu identifique os jogadores das equipes!");
-        return;
-      }
-
-      let pool = [];
-      if (winnerOnly) {
-        let winnerTeam = '';
-        if (parsed.score1 > parsed.score2) winnerTeam = parsed.team1;
-        else if (parsed.score2 > parsed.score1) winnerTeam = parsed.team2;
-        else {
-          alert("⚠️ O placar está empatado! Escolha 'Qualquer' para sortear entre os dois times.");
-          return;
-        }
-        pool = dataJogadores.filter(j => j.team.toLowerCase().trim() === winnerTeam.toLowerCase().trim());
-      } else {
-        const p1 = dataJogadores.filter(j => j.team.toLowerCase().trim() === parsed.team1.toLowerCase().trim());
-        const p2 = dataJogadores.filter(j => j.team.toLowerCase().trim() === parsed.team2.toLowerCase().trim());
-        pool = [...p1, ...p2];
-      }
-
-      if (pool.length === 0) {
-        alert("⚠️ Nenhum jogador cadastrado na planilha para essas equipes!");
-        return;
-      }
-
-      const randomIndex = Math.floor(Math.random() * pool.length);
-      document.getElementById('text-match-mvp').value = pool[randomIndex].name;
-    }
-
-    function submitTextMatch() {
-      const rawComp = document.getElementById('text-match-comp').value.trim() || 'Campeonato';
-      const phase = document.getElementById('text-match-phase').value.trim();
-      const round = document.getElementById('text-match-round').value.trim();
-      const competitionDisplay = phase ? `${rawComp} - ${phase}` : rawComp;
-
-      const desc = document.getElementById('text-match-desc').value.trim();
-      const mvp = document.getElementById('text-match-mvp').value.trim() || '-';
-
-      if (!desc) {
-        alert("⚠️ Digite o resumo do confronto.");
-        return;
-      }
-
-      const parsed = parseSmartMatchText(desc);
-      if (!parsed) {
-        alert("⚠️ Não foi possível identificar os dois times e o placar.\n\nUse formatos como:\n• LLL venceu C9 por 2x0\n• Loud 2x1 FaZe");
-        return;
-      }
-
-      const mapRows = document.querySelectorAll('#map-rows-container .map-row');
-      const maps = [];
-      mapRows.forEach(row => {
-        const mapName = row.querySelector('.map-name-input').value.trim();
-        const ms1 = row.querySelector('.map-s1-input').value.trim();
-        const ms2 = row.querySelector('.map-s2-input').value.trim();
-        if (mapName) {
-          maps.push({
-            map: mapName,
-            score1: ms1 !== '' ? parseInt(ms1, 10) : 0,
-            score2: ms2 !== '' ? parseInt(ms2, 10) : 0
-          });
-        }
-      });
-
-      if (editingMatchId) {
-        const idx = registeredConfrontos.findIndex(m => m.id === editingMatchId);
-        if (idx !== -1) {
-          registeredConfrontos[idx] = {
-            ...registeredConfrontos[idx],
-            rawComp: rawComp,
-            phase: phase,
-            round: round,
-            competition: competitionDisplay,
-            team1: parsed.team1,
-            score1: parsed.score1,
-            score2: parsed.score2,
-            team2: parsed.team2,
-            mvp: mvp,
-            maps: maps
-          };
-        }
-        cancelMatchEdit();
-      } else {
-        const newMatch = {
-          id: Date.now().toString(),
-          rawComp: rawComp,
-          phase: phase,
-          round: round,
-          competition: competitionDisplay,
-          team1: parsed.team1,
-          score1: parsed.score1,
-          score2: parsed.score2,
-          team2: parsed.team2,
-          mvp: mvp,
-          maps: maps
-        };
-        registeredConfrontos.unshift(newMatch);
-
-        localStorage.setItem('gcr6_last_match_round', round);
-        document.getElementById('text-match-round').value = round;
-        document.getElementById('text-match-desc').value = '';
-        document.getElementById('text-match-mvp').value = '';
-        document.getElementById('map-rows-container').innerHTML = '';
-        document.getElementById('mvp-players-list').innerHTML = '';
-      }
-
-      localStorage.setItem('gcr6_match_history', JSON.stringify(registeredConfrontos));
-      scheduleCloudSave('matches');
-      updateRegisteredMapsDatalist();
-      updateTableCompDropdownOptions();
-      updateStatsCompDropdownOptions();
-      renderRegisteredMatchesTable();
-      renderConfronto();
-      renderEstatistica();
-    }
-
-    function editMatch(id) {
-      const match = registeredConfrontos.find(m => m.id === id);
-      if (!match) return;
-
-      editingMatchId = id;
-      const { comp, phase } = getMatchCompAndPhase(match);
-
-      document.getElementById('text-match-comp').value = comp;
-      document.getElementById('text-match-phase').value = match.phase !== undefined ? match.phase : (phase === 'Fase Geral' ? '' : phase);
-      document.getElementById('text-match-round').value = match.round || '';
-      document.getElementById('text-match-desc').value = `${match.team1} ${match.score1}x${match.score2} ${match.team2}`;
-      document.getElementById('text-match-mvp').value = (match.mvp && match.mvp !== '-') ? match.mvp : '';
-
-      const mapContainer = document.getElementById('map-rows-container');
-      mapContainer.innerHTML = '';
-      if (match.maps && match.maps.length > 0) {
-        match.maps.forEach(mp => addMapRow(mp.map, mp.score1, mp.score2));
-      }
-
-      document.getElementById('form-match-title').innerHTML = '<span>✏️</span> Editando Confronto';
-      document.getElementById('btn-submit-match').innerHTML = '<span>💾</span> Atualizar Confronto';
-      document.getElementById('btn-cancel-edit').classList.remove('hidden');
-
-      updateMvpPlayerDropdown();
-      document.getElementById('form-match-container').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function cancelMatchEdit() {
-      editingMatchId = null;
-      document.getElementById('text-match-comp').value = '';
-      document.getElementById('text-match-phase').value = '';
-      document.getElementById('text-match-round').value = localStorage.getItem('gcr6_last_match_round') || '';
-      document.getElementById('text-match-desc').value = '';
-      document.getElementById('text-match-mvp').value = '';
-      document.getElementById('map-rows-container').innerHTML = '';
-      document.getElementById('mvp-players-list').innerHTML = '';
-
-      document.getElementById('form-match-title').innerHTML = '<span>📝</span> Registrar Confronto';
-      document.getElementById('btn-submit-match').innerHTML = '<span>💾</span> Salvar Confronto';
-      document.getElementById('btn-cancel-edit').classList.add('hidden');
-    }
-
-    function toggleTableCompDropdown() {
-      const dd = document.getElementById('dropdown-table-comp-filter');
-      if (dd) {
-        dd.classList.toggle('hidden');
-        if (!dd.classList.contains('hidden')) {
-          setTimeout(() => document.getElementById('input-search-table-comp')?.focus(), 10);
-        }
-      }
-    }
-
-    function onTableCompSearchInput(val) {
-      tableCompSearchQuery = val;
-      updateTableCompDropdownOptions();
-    }
-
-    function getAllTableCompPhaseMap() {
-      const compPhaseMap = {};
-      registeredConfrontos.forEach(m => {
-        const { comp, phase } = getMatchCompAndPhase(m);
-        if (!compPhaseMap[comp]) compPhaseMap[comp] = new Set();
-        compPhaseMap[comp].add(phase);
-      });
-
-      const allAvailableKeys = [];
-      Object.keys(compPhaseMap).sort().forEach(comp => {
-        Array.from(compPhaseMap[comp]).sort().forEach(phase => {
-          allAvailableKeys.push(`${comp}::${phase}`);
-        });
-      });
-
-      return { compPhaseMap, allAvailableKeys };
-    }
-
-    function toggleTableCompGroup(compName, allAvailableKeys = []) {
-      const compPrefix = `${compName}::`;
-      const compKeys = allAvailableKeys.filter(k => k.startsWith(compPrefix));
-      const isAllGlobal = selectedTableCompKeys.has('ALL');
-
-      if (isAllGlobal) {
-        selectedTableCompKeys = new Set(allAvailableKeys.filter(k => !k.startsWith(compPrefix)));
-      } else {
-        const allCompSelected = compKeys.every(k => selectedTableCompKeys.has(k));
-        if (allCompSelected) {
-          compKeys.forEach(k => selectedTableCompKeys.delete(k));
-        } else {
-          compKeys.forEach(k => selectedTableCompKeys.add(k));
-        }
-        if (allAvailableKeys.length > 0 && selectedTableCompKeys.size === allAvailableKeys.length) {
-          selectedTableCompKeys = new Set(['ALL']);
-        }
-      }
-      updateTableCompDropdownOptions();
-      renderRegisteredMatchesTable();
-    }
-
-    function toggleTableCompKeySelection(key, allAvailableKeys = []) {
-      if (key === 'ALL') {
-        if (selectedTableCompKeys.has('ALL')) {
-          selectedTableCompKeys.clear();
-        } else {
-          selectedTableCompKeys = new Set(['ALL']);
-        }
-      } else {
-        if (selectedTableCompKeys.has('ALL')) {
-          selectedTableCompKeys = new Set(allAvailableKeys);
-        }
-        if (selectedTableCompKeys.has(key)) {
-          selectedTableCompKeys.delete(key);
-        } else {
-          selectedTableCompKeys.add(key);
-        }
-        if (allAvailableKeys.length > 0 && selectedTableCompKeys.size === allAvailableKeys.length) {
-          selectedTableCompKeys = new Set(['ALL']);
-        }
-      }
-      updateTableCompDropdownOptions();
-      renderRegisteredMatchesTable();
-    }
-
-    function updateTableCompDropdownOptions() {
-      const container = document.getElementById('container-table-comp-options');
-      const label = document.getElementById('label-table-comp-filter');
-      if (!container || !label) return;
-
-      const { compPhaseMap, allAvailableKeys } = getAllTableCompPhaseMap();
-      const isAll = selectedTableCompKeys.has('ALL');
-      const q = tableCompSearchQuery.toLowerCase().trim();
-      const keysParamStr = `[${allAvailableKeys.map(k => `'${k.replace(/'/g, "\\'")}'`).join(',')}]`;
-
-      if (isAll) {
-        label.textContent = 'Competições / Fases (Todas)';
-      } else if (selectedTableCompKeys.size === 0) {
-        label.textContent = 'Nenhuma selecionada';
-      } else {
-        label.textContent = `Filtro (${selectedTableCompKeys.size} selec.)`;
-      }
-
-      let html = `
-        <label class="flex items-center gap-2 text-xs font-extrabold text-blue-400 bg-[#1f242d] p-2 rounded-lg cursor-pointer border border-blue-500/30">
-          <input type="checkbox" ${isAll ? 'checked' : ''} onchange="toggleTableCompKeySelection('ALL', ${keysParamStr})" class="rounded accent-blue-600">
+          <input type="checkbox" ${isAllSelected ? 'checked' : ''} onchange="toggleStatsCompSelection('ALL')" class="rounded accent-blue-600">
           <span>Selecionar Todas as Competições e Fases</span>
         </label>
         <div class="space-y-2">
       `;
 
-      let hasAnyResult = false;
+      let hasAnyMatch = false;
 
       Object.keys(compPhaseMap).sort().forEach(comp => {
         const phases = Array.from(compPhaseMap[comp]).sort();
@@ -5685,15 +4765,15 @@
         const matchingPhases = compMatchesSearch ? phases : phases.filter(p => p.toLowerCase().includes(q));
 
         if (matchingPhases.length > 0) {
-          hasAnyResult = true;
+          hasAnyMatch = true;
           const compKeys = phases.map(p => `${comp}::${p}`);
-          const isCompChecked = isAll || (compKeys.length > 0 && compKeys.every(k => selectedTableCompKeys.has(k)));
-          const safeComp = comp.replace(/'/g, "\\'");
+          const isCompChecked = isAllSelected || (compKeys.length > 0 && compKeys.every(k => selectedStatsCompKeys.has(k)));
+          const safeComp = comp.replace(/'/g, "\'");
 
           html += `
             <div class="bg-[#1f242d]/60 border border-dark p-2 rounded-lg space-y-1.5">
               <label class="flex items-center gap-2 text-xs font-extrabold text-white cursor-pointer hover:text-blue-300">
-                <input type="checkbox" ${isCompChecked ? 'checked' : ''} onchange="toggleTableCompGroup('${safeComp}', ${keysParamStr})" class="rounded accent-blue-600">
+                <input type="checkbox" ${isCompChecked ? 'checked' : ''} onchange="toggleStatsCompGroup('${safeComp}')" class="rounded accent-blue-600">
                 <span>🏆 ${comp}</span>
               </label>
               <div class="pl-5 space-y-1 border-l border-dark/80 ml-1.5">
@@ -5701,11 +4781,12 @@
 
           matchingPhases.forEach(phase => {
             const key = `${comp}::${phase}`;
-            const isChecked = isAll || selectedTableCompKeys.has(key);
+            const isChecked = isAllSelected || selectedStatsCompKeys.has(key);
+            const safeKey = key.replace(/'/g, "\'");
 
             html += `
               <label class="flex items-center gap-2 text-[11px] font-semibold text-gray-300 hover:text-white cursor-pointer">
-                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTableCompKeySelection('${key.replace(/'/g, "\\'")}', ${keysParamStr})" class="rounded accent-blue-600">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleStatsCompSelection('${safeKey}')" class="rounded accent-blue-600">
                 <span>${phase}</span>
               </label>
             `;
@@ -5715,395 +4796,1820 @@
         }
       });
 
-      if (!hasAnyResult) {
-        html += `<div class="p-3 text-center text-xs text-gray-500">Nenhuma competição ou fase encontrada.</div>`;
+      if (!hasAnyMatch) {
+        html += `<div class="text-xs text-gray-500 p-2 text-center">Nenhuma competição ou fase encontrada.</div>`;
       }
 
       html += `</div>`;
       container.innerHTML = html;
     }
 
-    function getFilteredMatches() {
-      const query = (document.getElementById('search-history-query')?.value || '').toLowerCase().trim();
-      const orderedMatches = getMatchesOrderedByRoundDesc(registeredConfrontos);
+    function toggleStatsCompGroup(compName) {
+      const { allKeys } = getTableCompPhaseStructure();
+      const compPrefix = `${compName}::`;
+      const compKeys = allKeys.filter(k => k.startsWith(compPrefix));
+      const isAllSelected = selectedStatsCompKeys.has('ALL');
 
-      return orderedMatches.filter(m => {
-        if (!selectedTableCompKeys.has('ALL')) {
-          const { comp, phase } = getMatchCompAndPhase(m);
-          const key = `${comp}::${phase}`;
-          if (!selectedTableCompKeys.has(key)) return false;
+      if (isAllSelected) {
+        selectedStatsCompKeys = new Set(allKeys.filter(k => !k.startsWith(compPrefix)));
+      } else {
+        const allCompSelected = compKeys.every(k => selectedStatsCompKeys.has(k));
+        if (allCompSelected) {
+          compKeys.forEach(k => selectedStatsCompKeys.delete(k));
+        } else {
+          compKeys.forEach(k => selectedStatsCompKeys.add(k));
+        }
+        if (allKeys.length > 0 && selectedStatsCompKeys.size === allKeys.length) {
+          selectedStatsCompKeys = new Set(['ALL']);
+        }
+      }
+
+      renderStatsCompFilterDropdown();
+      renderEstatistica();
+    }
+
+    function toggleStatsCompSelection(key) {
+      const { allKeys } = getTableCompPhaseStructure();
+      if (key === 'ALL') {
+        if (selectedStatsCompKeys.has('ALL')) {
+          selectedStatsCompKeys.clear();
+        } else {
+          selectedStatsCompKeys = new Set(['ALL']);
+        }
+      } else {
+        if (selectedStatsCompKeys.has('ALL')) {
+          selectedStatsCompKeys = new Set(allKeys);
+        }
+
+        if (selectedStatsCompKeys.has(key)) {
+          selectedStatsCompKeys.delete(key);
+        } else {
+          selectedStatsCompKeys.add(key);
+        }
+
+        if (allKeys.length > 0 && selectedStatsCompKeys.size === allKeys.length) {
+          selectedStatsCompKeys = new Set(['ALL']);
+        }
+      }
+
+      renderStatsCompFilterDropdown();
+      renderEstatistica();
+    }
+
+    function toggleStatsMapSelection(sideNum, mapName) {
+      if (sideNum === 1) {
+        selectedStatsMapSide1 = selectedStatsMapSide1 === mapName ? '' : mapName;
+      } else {
+        selectedStatsMapSide2 = selectedStatsMapSide2 === mapName ? '' : mapName;
+      }
+      renderEstatistica();
+    }
+
+    function parseRoundSortKey(roundVal) {
+      const raw = (roundVal === null || roundVal === undefined ? '' : String(roundVal)).trim();
+      if (!raw) return { hasRound: false, num: -Infinity, text: '' };
+      const numMatch = raw.match(/-?\d+(?:[.,]\d+)?/);
+      if (numMatch) {
+        const parsed = parseFloat(numMatch[0].replace(',', '.'));
+        if (!Number.isNaN(parsed)) {
+          return { hasRound: true, num: parsed, text: raw };
+        }
+      }
+      return { hasRound: true, num: 0, text: raw };
+    }
+
+    function compareMatchesByRoundDesc(a, b, idxA = 0, idxB = 0) {
+      const rA = parseRoundSortKey(a.round);
+      const rB = parseRoundSortKey(b.round);
+      if (rA.hasRound && rB.hasRound) {
+        if (rB.num !== rA.num) return rB.num - rA.num;
+        const cmpText = rB.text.localeCompare(rA.text, 'pt-BR', { numeric: true });
+        if (cmpText !== 0) return cmpText;
+      } else if (rA.hasRound !== rB.hasRound) {
+        return rA.hasRound ? -1 : 1;
+      }
+      return idxA - idxB;
+    }
+
+    function computeTeamDetailedStats(teamObj, filteredMatches) {
+      const teamName = teamObj.name || '';
+      const teamNorm = teamName.toLowerCase().trim();
+      const teamTagNorm = (teamObj.tag && teamObj.tag !== '-' ? teamObj.tag : '').toLowerCase().trim();
+
+      let played = 0;
+      let wins = 0;
+      let losses = 0;
+      let draws = 0;
+      const mapStatsMap = {};
+      const teamMatchesList = [];
+
+      filteredMatches.forEach((m, originalIdx) => {
+        const t1Norm = (m.team1 || '').toLowerCase().trim();
+        const t2Norm = (m.team2 || '').toLowerCase().trim();
+
+        const isT1 = t1Norm === teamNorm;
+        const isT2 = t2Norm === teamNorm;
+        if (!isT1 && !isT2) return;
+
+        played += 1;
+        const s1 = parseInt(m.score1, 10) || 0;
+        const s2 = parseInt(m.score2, 10) || 0;
+        const oppName = isT1 ? (m.team2 || '') : (m.team1 || '');
+
+        let outcome = 'E';
+        if (s1 === s2) {
+          draws += 1;
+          outcome = 'E';
+        } else if ((isT1 && s1 > s2) || (isT2 && s2 > s1)) {
+          wins += 1;
+          outcome = 'V';
+        } else {
+          losses += 1;
+          outcome = 'D';
+        }
+
+        teamMatchesList.push({
+          match: m,
+          originalIdx,
+          outcome,
+          opponent: oppName,
+          scoreLabel: isT1 ? `${s1}x${s2}` : `${s2}x${s1}`,
+          round: (m.round || '').trim(),
+          competition: m.competition || ''
+        });
+
+        const oppName = isT1 ? (m.team2 || '') : (m.team1 || '');
+        const oppInfo = getTeamInfoByName(oppName);
+        const oppNorm = oppName.toLowerCase().trim();
+        const oppTagNorm = (oppInfo && oppInfo.tag && oppInfo.tag !== '-' ? oppInfo.tag : '').toLowerCase().trim();
+
+        if (m.maps && Array.isArray(m.maps)) {
+          m.maps.forEach(mp => {
+            const locName = (mp.location || '').trim();
+            if (!locName) return;
+
+            if (!mapStatsMap[locName]) {
+              mapStatsMap[locName] = { location: locName, wins: 0, losses: 0, draws: 0, total: 0 };
+            }
+
+            const winRaw = (mp.winner || '').trim();
+            const winLower = winRaw.toLowerCase();
+
+            const matchedSelf = (teamNorm && winLower.includes(teamNorm)) ||
+              (teamTagNorm && new RegExp(`(?:^|\b)${escapeRegExp(teamTagNorm)}(?:$|\b)`, 'i').test(winRaw));
+            const matchedOpp = (oppNorm && winLower.includes(oppNorm)) ||
+              (oppTagNorm && new RegExp(`(?:^|\b)${escapeRegExp(oppTagNorm)}(?:$|\b)`, 'i').test(winRaw));
+
+            mapStatsMap[locName].total += 1;
+            if (matchedSelf && !matchedOpp) {
+              mapStatsMap[locName].wins += 1;
+            } else if (matchedOpp && !matchedSelf) {
+              mapStatsMap[locName].losses += 1;
+            } else {
+              mapStatsMap[locName].draws += 1;
+            }
+          });
+        }
+      });
+
+      const pct = (val, tot) => tot > 0 ? Math.round((val / tot) * 100) : 0;
+
+      const mapsSorted = Object.values(mapStatsMap).map(item => {
+        const winPct = item.total > 0 ? Math.round((item.wins / item.total) * 100) : 0;
+        const lossPct = item.total > 0 ? Math.round((item.losses / item.total) * 100) : 0;
+        const scoreRatio = item.total > 0 ? (item.wins - item.losses) / item.total : 0;
+        return {
+          ...item,
+          winPct,
+          lossPct,
+          scoreRatio
+        };
+      }).sort((a, b) => {
+        if (b.winPct !== a.winPct) return b.winPct - a.winPct;
+        if (b.scoreRatio !== a.scoreRatio) return b.scoreRatio - a.scoreRatio;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        if (a.losses !== b.losses) return a.losses - b.losses;
+        return a.location.localeCompare(b.location);
+      });
+
+      // Mudanças Recentes no Time (Entradas primeiro, depois Saídas)
+      const allTransfers = getEffectiveTransfersList();
+      const entries = [];
+      const exits = [];
+
+      allTransfers.forEach(tr => {
+        const fromCanonical = resolveCanonicalTeam(tr.fromTeam);
+        const toCanonical = resolveCanonicalTeam(tr.toTeam);
+
+        const isFromNoTeam = !tr.fromTeam || /^sem\s*time$/i.test(fromCanonical.name);
+        const isToNoTeam = !tr.toTeam || /^sem\s*time$/i.test(toCanonical.name);
+
+        const fromInfo = isFromNoTeam ? null : getTeamInfoByName(fromCanonical.name);
+        const toInfo = isToNoTeam ? null : getTeamInfoByName(toCanonical.name);
+
+        const transferItem = {
+          player: tr.player,
+          fromTeamName: isFromNoTeam ? 'Sem Time' : fromCanonical.name,
+          fromTeamLogo: isFromNoTeam ? '' : (fromCanonical.logo || tr.fromLogo || (fromInfo ? fromInfo.logo : '')),
+          fromTeamTag: isFromNoTeam ? 'S/T' : (fromInfo && fromInfo.tag ? fromInfo.tag.toUpperCase() : fromCanonical.name.slice(0, 3).toUpperCase()),
+          isFromNoTeam,
+          toTeamName: isToNoTeam ? 'Sem Time' : toCanonical.name,
+          toTeamLogo: isToNoTeam ? '' : (toCanonical.logo || tr.toLogo || (toInfo ? toInfo.logo : '')),
+          toTeamTag: isToNoTeam ? 'S/T' : (toInfo && toInfo.tag ? toInfo.tag.toUpperCase() : toCanonical.name.slice(0, 3).toUpperCase()),
+          isToNoTeam,
+          window: tr.window || ''
+        };
+
+        if (toCanonical.name.toLowerCase().trim() === teamNorm) {
+          entries.push(transferItem);
+        } else if (fromCanonical.name.toLowerCase().trim() === teamNorm) {
+          exits.push(transferItem);
+        }
+      });
+
+      const last5Results = teamMatchesList
+        .sort((a, b) => compareMatchesByRoundDesc(a.match, b.match, a.originalIdx, b.originalIdx))
+        .slice(0, 5);
+
+      return {
+        played,
+        wins,
+        losses,
+        draws,
+        winPct: pct(wins, played),
+        lossPct: pct(losses, played),
+        drawPct: pct(draws, played),
+        last5: last5Results,
+        maps: mapsSorted,
+        entries: entries.slice(0, 5),
+        exits: exits.slice(0, 5)
+      };
+    }
+
+    function renderEstatistica() {
+      const body = document.getElementById('container-estatistica-body');
+      if (!body) return;
+
+      body.className = 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)_minmax(0,1fr)] gap-2.5 overflow-hidden';
+
+      renderStatsCompFilterDropdown();
+
+      const name1 = selectedStatsTeam1 || (dataListaTimes[0] ? dataListaTimes[0].name : '');
+      const name2 = selectedStatsTeam2 || (dataListaTimes[1] ? dataListaTimes[1].name : '');
+
+      const team1 = getTeamInfoByName(name1) || { name: name1 || 'Time 1', logo: '', tag: '-', region: '-', titles: 0, starPlayer: '' };
+      const team2 = getTeamInfoByName(name2) || { name: name2 || 'Time 2', logo: '', tag: '-', region: '-', titles: 0, starPlayer: '' };
+
+      const isAllSelected = selectedStatsCompKeys.has('ALL');
+      const filteredMatches = isAllSelected
+        ? registeredConfrontos
+        : registeredConfrontos.filter(m => {
+            const { comp, phase } = getMatchCompAndPhase(m);
+            return selectedStatsCompKeys.has(`${comp}::${phase}`);
+          });
+
+      const stats1 = computeTeamDetailedStats(team1, filteredMatches);
+      const stats2 = computeTeamDetailedStats(team2, filteredMatches);
+
+      function buildTeamStatsSideHtml(team, stats, isLeft) {
+        const sideNum = isLeft ? 1 : 2;
+        const selectedMapName = isLeft ? selectedStatsMapSide1 : selectedStatsMapSide2;
+        const borderAccent = isLeft ? 'border-blue-500/60' : 'border-red-500/60';
+        const headerAccent = isLeft ? 'text-blue-400' : 'text-red-400';
+        const shortTag = getShortTeamTag(team);
+        const logoHtml = createLogoHtml(team.logo, "w-7 h-7");
+        const teamStars = getTeamStarsBadgeHtml(team.name, true);
+
+        const last5Html = stats.last5 && stats.last5.length > 0
+          ? stats.last5.map(item => {
+              const badgeStyle = item.outcome === 'V'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+                : (item.outcome === 'D'
+                    ? 'bg-red-500/20 text-red-300 border-red-500/50'
+                    : 'bg-amber-500/20 text-amber-300 border-amber-500/50');
+              const outcomeText = item.outcome === 'V' ? 'Vitória' : (item.outcome === 'D' ? 'Derrota' : 'Empate');
+              const roundInfo = item.round ? ` • Rodada ${item.round}` : '';
+              const titleAttr = `${outcomeText} (${item.scoreLabel}) vs ${item.opponent}${roundInfo}${item.competition ? ' - ' + item.competition : ''}`;
+              return `<span class="inline-flex items-center justify-center w-5 h-5 rounded border text-[10px] font-black font-mono ${badgeStyle}" title="${titleAttr.replace(/"/g, '&quot;')}">${item.outcome}</span>`;
+            }).join('')
+          : `<span class="text-[10px] text-gray-500 font-semibold">Sem jogos</span>`;
+
+        const mapsHtml = stats.maps.length > 0
+          ? stats.maps.map((mp, idx) => {
+              const rankBadge = idx === 0
+                ? `<span class="text-xs font-black text-emerald-400">▲</span>`
+                : (idx === stats.maps.length - 1 && stats.maps.length > 1
+                    ? `<span class="text-xs font-black text-red-400">▼</span>`
+                    : `<span class="text-xs font-mono text-gray-400">${idx + 1}º</span>`);
+              const winColor = mp.winPct >= 60 ? 'text-emerald-400' : (mp.winPct >= 45 ? 'text-amber-300' : 'text-red-400');
+              const isSelected = selectedMapName === mp.location;
+              const selectedClasses = isSelected
+                ? (isLeft
+                    ? 'bg-blue-500/20 border-blue-400 ring-1 ring-blue-400/70 shadow-md'
+                    : 'bg-red-500/20 border-red-400 ring-1 ring-red-400/70 shadow-md')
+                : 'bg-[#161b22] border-dark hover:border-gray-600';
+              const safeLoc = mp.location.replace(/\/g, '\\').replace(/'/g, "\'");
+
+              return `
+                <div onclick="toggleStatsMapSelection(${sideNum}, '${safeLoc}')" title="Clique para destacar ou remover destaque de ${mp.location.replace(/"/g, '&quot;')}" class="${selectedClasses} border px-2 py-1 rounded-md flex items-center justify-between gap-2 text-sm cursor-pointer transition select-none">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-4 text-center shrink-0">${rankBadge}</span>
+                    <span class="font-bold text-white truncate">${mp.location}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0 font-mono text-xs">
+                    <span class="text-emerald-400 font-extrabold" title="Vitórias no mapa">${mp.wins}V (${mp.winPct}%)</span>
+                    <span class="text-gray-600">|</span>
+                    <span class="text-red-400 font-extrabold" title="Derrotas no mapa">${mp.losses}D (${mp.lossPct}%)</span>
+                    <span class="px-1.5 py-0.5 rounded bg-[#1f242d] border border-dark font-black ${winColor}">${mp.winPct}%</span>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="text-[11px] text-gray-500 text-center py-3 font-medium">Nenhum mapa detalhado no filtro selecionado.</div>`;
+
+        return `
+          <div class="bg-dark-card border-2 ${borderAccent} rounded-xl p-2.5 shadow-xl flex flex-col gap-2 min-h-0 overflow-hidden">
+            
+            <!-- Cabeçalho do Time -->
+            <div class="bg-[#1f242d] border border-dark rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                ${logoHtml}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="text-sm font-extrabold text-white truncate">${team.name}</h3>
+                    ${teamStars}
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[10px]">
+                    <span class="font-mono font-bold px-1.5 py-0.2 rounded bg-gray-800 text-gray-300 border border-gray-700">${shortTag}</span>
+                    <span class="font-bold ${headerAccent}">${team.region || '-'}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-[9px] uppercase font-bold text-gray-400 block">Títulos</span>
+                <span class="text-sm font-black text-yellow-400 font-mono">🏆 ${team.titles || 0}</span>
+              </div>
+            </div>
+
+            <!-- 1. Estatísticas de Jogos (com %) -->
+            <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-2 shrink-0 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold text-gray-300 uppercase tracking-wider">🎮 Estatísticas de Jogos</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[9px] font-bold text-gray-400 uppercase">Últimos 5:</span>
+                  <div class="flex items-center gap-1">${last5Html}</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-center">
+                <div class="bg-[#161b22] border border-dark rounded-md py-1 px-1">
+                  <span class="text-[9px] font-bold text-gray-400 uppercase block">Jogos</span>
+                  <span class="text-sm font-black text-white font-mono leading-tight">${stats.played}</span>
+                  <span class="text-[9px] font-mono text-gray-500 block">100%</span>
+                </div>
+                <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-md py-1 px-1">
+                  <span class="text-[9px] font-bold text-emerald-400 uppercase block">Vitórias</span>
+                  <span class="text-sm font-black text-emerald-300 font-mono leading-tight">${stats.wins}</span>
+                  <span class="text-[9px] font-mono text-emerald-400 font-bold block">${stats.winPct}%</span>
+                </div>
+                <div class="bg-red-500/10 border border-red-500/30 rounded-md py-1 px-1">
+                  <span class="text-[9px] font-bold text-red-400 uppercase block">Derrotas</span>
+                  <span class="text-sm font-black text-red-300 font-mono leading-tight">${stats.losses}</span>
+                  <span class="text-[9px] font-mono text-red-400 font-bold block">${stats.lossPct}%</span>
+                </div>
+                <div class="bg-amber-500/10 border border-amber-500/30 rounded-md py-1 px-1">
+                  <span class="text-[9px] font-bold text-amber-400 uppercase block">Empates</span>
+                  <span class="text-sm font-black text-amber-300 font-mono leading-tight">${stats.draws}</span>
+                  <span class="text-[9px] font-mono text-amber-400 font-bold block">${stats.drawPct}%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Estatísticas de Mapas (Melhor para o Pior com %) -->
+            <div class="bg-[#1f242d]/60 border border-dark rounded-lg p-1.5 flex-1 min-h-0 flex flex-col gap-0.5 overflow-hidden">
+              <div class="flex items-center justify-between shrink-0">
+                <span class="text-xs font-extrabold text-gray-100 uppercase tracking-wider">🗺️ Mapas (Melhor ➔ Pior)</span>
+                <span class="text-xs font-mono font-bold text-gray-200">${stats.maps.length} mapas</span>
+              </div>
+              <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-0.5 pr-0.5">
+                ${mapsHtml}
+              </div>
+            </div>
+
+          </div>
+        `;
+      }
+
+      // Coluna Central (Entre os dados dos dois times): Disputa pelo MVP + Mudanças Recentes Unificadas
+      const roster1 = dataJogadores.filter(j => normalizePlayerPointKey(j.team) === normalizePlayerPointKey(team1.name));
+      const roster2 = dataJogadores.filter(j => normalizePlayerPointKey(j.team) === normalizePlayerPointKey(team2.name));
+
+      const roundMvpCounts = {};
+      filteredMatches.forEach(m => {
+        if (m.mvp && m.mvp.trim()) {
+          const key = normalizePlayerPointKey(m.mvp);
+          roundMvpCounts[key] = (roundMvpCounts[key] || 0) + 1;
+        }
+      });
+
+      const combinedPlayersMap = new Map();
+      [
+        ...roster1.map(p => ({ ...p, sideTeam: team1, sideNum: 1 })),
+        ...roster2.map(p => ({ ...p, sideTeam: team2, sideNum: 2 }))
+      ].forEach(p => {
+        const key = normalizePlayerPointKey(p.name);
+        if (!combinedPlayersMap.has(key)) {
+          const roundMvps = roundMvpCounts[key] || 0;
+          combinedPlayersMap.set(key, {
+            name: p.name,
+            team: p.sideTeam,
+            sideNum: p.sideNum,
+            roundMvps,
+            totalSheetMvps: parseInt(p.mvps || '0', 10) || 0,
+            titles: parseInt(p.titles || '0', 10) || 0
+          });
+        }
+      });
+
+      const mvpBattleList = Array.from(combinedPlayersMap.values()).sort((a, b) => {
+        if (b.roundMvps !== a.roundMvps) return b.roundMvps - a.roundMvps;
+        if (b.totalSheetMvps !== a.totalSheetMvps) return b.totalSheetMvps - a.totalSheetMvps;
+        if (b.titles !== a.titles) return b.titles - a.titles;
+        return a.name.localeCompare(b.name);
+      });
+
+      const mvpBattleHtml = mvpBattleList.length > 0
+        ? mvpBattleList.map((p, idx) => {
+            const isLeader = idx === 0 && (p.roundMvps > 0 || p.totalSheetMvps > 0);
+            const tTag = getShortTeamTag(p.team);
+            const tLogo = createLogoHtml(p.team.logo, "w-4 h-4");
+            const sideBorder = p.sideNum === 1 ? 'border-l-2 border-l-blue-500' : 'border-l-2 border-l-red-500';
+            const leaderHighlight = isLeader
+              ? 'bg-yellow-500/15 border-yellow-500/50'
+              : 'bg-[#161b22] border-dark';
+
+            return `
+              <div class="${leaderHighlight} border ${sideBorder} rounded-md px-2 py-1 flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[10px] font-mono font-black ${isLeader ? 'text-yellow-400' : 'text-gray-500'} w-4 shrink-0">${isLeader ? '👑' : (idx + 1) + 'º'}</span>
+                  ${tLogo}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                      <span class="text-sm font-extrabold ${getPlayerNameColorClass(p.name)} truncate">${p.name}</span>
+                    </div>
+                    <span class="text-[11px] font-mono text-gray-200 block leading-tight">${tTag}</span>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="text-xs font-black font-mono ${isLeader ? 'text-yellow-300' : 'text-purple-300'}">${p.roundMvps}x</span>
+                  <span class="text-[10px] text-gray-400 block leading-tight">MVP</span>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="text-[11px] text-gray-500 text-center py-4">Sem jogadores nas composições.</div>`;
+
+      const renderTeamLogoBadge = (logoUrl, teamName, teamTag, isNoTeam) => {
+        if (isNoTeam) {
+          return `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gray-800 border border-gray-700 text-[10px] text-gray-400 shrink-0" title="Sem Time">🚫</span>`;
+        }
+        if (logoUrl) {
+          return `<span class="inline-flex items-center justify-center shrink-0" title="${teamName}">${createLogoHtml(logoUrl, "w-5 h-5")}</span>`;
+        }
+        return `<span class="inline-flex items-center justify-center px-1 py-0.5 rounded bg-gray-800 border border-gray-700 text-[9px] font-mono font-bold text-gray-300 shrink-0" title="${teamName}">${teamTag || '-'}</span>`;
+      };
+
+      const renderUnifiedTransferRow = (item, sideNum) => {
+        const sideBorder = sideNum === 1 ? 'border-l-2 border-l-blue-500' : 'border-l-2 border-l-red-500';
+        const fromBadge = renderTeamLogoBadge(item.fromTeamLogo, item.fromTeamName, item.fromTeamTag, item.isFromNoTeam);
+        const toBadge = renderTeamLogoBadge(item.toTeamLogo, item.toTeamName, item.toTeamTag, item.isToNoTeam);
+        const tooltipText = `${item.player}: ${item.fromTeamName} ➔ ${item.toTeamName}${item.window ? ' (' + item.window + ')' : ''}`;
+
+        return `
+          <div class="bg-[#161b22] border border-dark ${sideBorder} rounded-md px-1.5 py-1.5 flex items-center justify-between gap-1.5 text-sm" title="${tooltipText.replace(/"/g, '&quot;')}">
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${fromBadge}
+              <span class="text-blue-400 font-black text-xs leading-none">➔</span>
+              ${toBadge}
+            </div>
+            <span class="text-sm font-extrabold ${getPlayerNameColorClass(item.player)} truncate text-right">${item.player}</span>
+          </div>
+        `;
+      };
+
+      const buildTeamChangesGroupHtml = (team, stats, sideNum) => {
+        const allTeamMoves = [...stats.entries, ...stats.exits];
+        const shortTag = getShortTeamTag(team);
+        const accentText = sideNum === 1 ? 'text-blue-400' : 'text-red-400';
+        const tLogo = createLogoHtml(team.logo, "w-3.5 h-3.5");
+
+        const rowsHtml = allTeamMoves.length > 0
+          ? allTeamMoves.map(m => renderUnifiedTransferRow(m, sideNum)).join('')
+          : `<div class="text-xs text-gray-400 text-center py-1 font-medium">Sem movimentações recentes.</div>`;
+
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-1 min-w-0">
+                ${tLogo}
+                <span class="text-xs font-black uppercase ${accentText} truncate">Time ${sideNum} • ${shortTag}</span>
+              </div>
+              <span class="text-[11px] font-mono text-gray-300 shrink-0">${allTeamMoves.length}</span>
+            </div>
+            <div class="space-y-1">
+              ${rowsHtml}
+            </div>
+          </div>
+        `;
+      };
+
+      const centerColumnHtml = `
+        <div class="grid grid-cols-2 gap-2 min-h-0 overflow-hidden">
+          <!-- Painel Central: Disputa pelo MVP -->
+          <div class="min-w-0 min-h-0 bg-dark-card border border-yellow-500/40 rounded-xl p-1.5 shadow-xl flex flex-col gap-1 overflow-hidden">
+            <div class="bg-[#1f242d] border border-yellow-500/30 rounded-lg px-1.5 py-1 text-center shrink-0">
+              <span class="text-sm font-black uppercase text-yellow-300 flex items-center justify-center gap-1">
+                <span>⭐</span> Disputa pelo MVP
+              </span>
+              <span class="text-xs font-semibold text-gray-200 block leading-tight">MVPs de Rodadas • Jogador Estrela</span>
+            </div>
+            <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5">
+              ${mvpBattleHtml}
+            </div>
+          </div>
+
+          <!-- Painel Central: Mudanças Recentes -->
+          <div class="min-w-0 min-h-0 bg-dark-card border border-blue-500/40 rounded-xl p-1.5 shadow-xl flex flex-col gap-1 overflow-hidden">
+            <div class="bg-[#1f242d] border border-dark rounded-lg px-1.5 py-1 text-center shrink-0">
+              <span class="text-sm font-black uppercase text-blue-200 flex items-center justify-center gap-1">
+                <span>🔄</span> Mudanças Recentes
+              </span>
+              <span class="text-xs font-semibold text-gray-200 block leading-tight">Saiu ➔ Entrou • Time 1 e Time 2</span>
+            </div>
+            <div class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1.5 pr-0.5">
+              ${buildTeamChangesGroupHtml(team1, stats1, 1)}
+              <div class="border-t border-dark/80 pt-1.5">
+                ${buildTeamChangesGroupHtml(team2, stats2, 2)}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      body.innerHTML = `
+        ${buildTeamStatsSideHtml(team1, stats1, true)}
+        ${centerColumnHtml}
+        ${buildTeamStatsSideHtml(team2, stats2, false)}
+      `;
+    }
+
+    /* =========================================================================
+       FILTRO HIERÁRQUICO (COMPETIÇÃO > FASES) E CONSULTA DA TABELA DE CONFRONTOS
+    ========================================================================= */
+    function getTableCompPhaseStructure() {
+      const compPhaseMap = {};
+      registeredConfrontos.forEach(m => {
+        const { comp, phase } = getMatchCompAndPhase(m);
+        if (!compPhaseMap[comp]) compPhaseMap[comp] = new Set();
+        compPhaseMap[comp].add(phase);
+      });
+
+      const allKeys = [];
+      Object.keys(compPhaseMap).sort().forEach(comp => {
+        Array.from(compPhaseMap[comp]).sort().forEach(phase => {
+          allKeys.push(`${comp}::${phase}`);
+        });
+      });
+
+      return { compPhaseMap, allKeys };
+    }
+
+    function onTableCompSearchInput(val) {
+      tableCompSearchQuery = val;
+      renderTableCompFilterDropdown();
+    }
+
+    function renderTableCompFilterDropdown() {
+      const container = document.getElementById('container-table-comp-options');
+      const label = document.getElementById('label-table-comp-filter');
+      if (!container || !label) return;
+
+      const { compPhaseMap, allKeys } = getTableCompPhaseStructure();
+      const isAllSelected = selectedTableCompKeys.has('ALL');
+
+      if (isAllSelected) {
+        label.textContent = 'Competições / Fases (Todas)';
+      } else {
+        label.textContent = `Competições / Fases (${selectedTableCompKeys.size}/${allKeys.length})`;
+      }
+
+      const q = tableCompSearchQuery.toLowerCase().trim();
+
+      let html = `
+        <label class="flex items-center gap-2 text-xs font-extrabold text-blue-400 bg-[#1f242d] p-2 rounded-lg cursor-pointer border border-blue-500/30">
+          <input type="checkbox" ${isAllSelected ? 'checked' : ''} onchange="toggleTableCompSelection('ALL')" class="rounded accent-blue-600">
+          <span>Selecionar Todas as Competições e Fases</span>
+        </label>
+        <div class="space-y-2">
+      `;
+
+      let hasAnyMatch = false;
+
+      Object.keys(compPhaseMap).sort().forEach(comp => {
+        const phases = Array.from(compPhaseMap[comp]).sort();
+        const compMatchesSearch = !q || comp.toLowerCase().includes(q);
+        const matchingPhases = compMatchesSearch ? phases : phases.filter(p => p.toLowerCase().includes(q));
+
+        if (matchingPhases.length > 0) {
+          hasAnyMatch = true;
+          const compKeys = phases.map(p => `${comp}::${p}`);
+          const isCompChecked = isAllSelected || (compKeys.length > 0 && compKeys.every(k => selectedTableCompKeys.has(k)));
+          const safeComp = comp.replace(/'/g, "\\'");
+
+          html += `
+            <div class="bg-[#1f242d]/60 border border-dark p-2 rounded-lg space-y-1.5">
+              <label class="flex items-center gap-2 text-xs font-extrabold text-white cursor-pointer hover:text-blue-300">
+                <input type="checkbox" ${isCompChecked ? 'checked' : ''} onchange="toggleTableCompGroup('${safeComp}')" class="rounded accent-blue-600">
+                <span>🏆 ${comp}</span>
+              </label>
+              <div class="pl-5 space-y-1 border-l border-dark/80 ml-1.5">
+          `;
+
+          matchingPhases.forEach(phase => {
+            const key = `${comp}::${phase}`;
+            const isChecked = isAllSelected || selectedTableCompKeys.has(key);
+            const safeKey = key.replace(/'/g, "\\'");
+
+            html += `
+              <label class="flex items-center gap-2 text-[11px] font-semibold text-gray-300 hover:text-white cursor-pointer">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleTableCompSelection('${safeKey}')" class="rounded accent-blue-600">
+                <span>${phase}</span>
+              </label>
+            `;
+          });
+
+          html += `</div></div>`;
+        }
+      });
+
+      if (!hasAnyMatch) {
+        html += `<div class="text-xs text-gray-500 p-2 text-center">Nenhuma competição ou fase encontrada.</div>`;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function toggleTableCompDropdown() {
+      const dropdown = document.getElementById('dropdown-table-comp-filter');
+      if (dropdown) {
+        dropdown.classList.toggle('hidden');
+        if (!dropdown.classList.contains('hidden')) {
+          const searchInput = document.getElementById('input-search-table-comp');
+          if (searchInput) {
+            searchInput.value = tableCompSearchQuery;
+            setTimeout(() => searchInput.focus(), 10);
+          }
+          renderTableCompFilterDropdown();
+        }
+      }
+    }
+
+    function toggleTableCompGroup(compName) {
+      const { allKeys } = getTableCompPhaseStructure();
+      const compPrefix = `${compName}::`;
+      const compKeys = allKeys.filter(k => k.startsWith(compPrefix));
+      const isAllSelected = selectedTableCompKeys.has('ALL');
+
+      if (isAllSelected) {
+        selectedTableCompKeys = new Set(allKeys.filter(k => !k.startsWith(compPrefix)));
+      } else {
+        const allCompSelected = compKeys.every(k => selectedTableCompKeys.has(k));
+        if (allCompSelected) {
+          compKeys.forEach(k => selectedTableCompKeys.delete(k));
+        } else {
+          compKeys.forEach(k => selectedTableCompKeys.add(k));
+        }
+        if (allKeys.length > 0 && selectedTableCompKeys.size === allKeys.length) {
+          selectedTableCompKeys = new Set(['ALL']);
+        }
+      }
+
+      renderTableCompFilterDropdown();
+      renderRegisteredMatchesTable();
+    }
+
+    function toggleTableCompSelection(key) {
+      const { allKeys } = getTableCompPhaseStructure();
+      if (key === 'ALL') {
+        if (selectedTableCompKeys.has('ALL')) {
+          selectedTableCompKeys.clear();
+        } else {
+          selectedTableCompKeys = new Set(['ALL']);
+        }
+      } else {
+        if (selectedTableCompKeys.has('ALL')) {
+          selectedTableCompKeys = new Set(allKeys);
+        }
+
+        if (selectedTableCompKeys.has(key)) {
+          selectedTableCompKeys.delete(key);
+        } else {
+          selectedTableCompKeys.add(key);
+        }
+
+        if (allKeys.length > 0 && selectedTableCompKeys.size === allKeys.length) {
+          selectedTableCompKeys = new Set(['ALL']);
+        }
+      }
+
+      renderTableCompFilterDropdown();
+      renderRegisteredMatchesTable();
+    }
+
+    function getFilteredRegisteredMatches() {
+      const query = (document.getElementById('search-history-query')?.value || '').toLowerCase().trim();
+      const isAllSelected = selectedTableCompKeys.has('ALL');
+
+      return registeredConfrontos.filter(m => {
+        const { comp, phase } = getMatchCompAndPhase(m);
+        const key = `${comp}::${phase}`;
+
+        if (!isAllSelected && !selectedTableCompKeys.has(key)) {
+          return false;
         }
 
         if (!query) return true;
+        
+        const compMatch = (m.competition || '').toLowerCase().includes(query) || comp.toLowerCase().includes(query) || phase.toLowerCase().includes(query);
+        const t1Match = (m.team1 || '').toLowerCase().includes(query);
+        const t2Match = (m.team2 || '').toLowerCase().includes(query);
+        const mvpMatch = (m.mvp || '').toLowerCase().includes(query);
+        const resMatch = (m.resultText || '').toLowerCase().includes(query);
 
-        const r1 = getTeamRegionByName(m.team1).toLowerCase();
-        const r2 = getTeamRegionByName(m.team2).toLowerCase();
-        const tag1 = getTeamTagByName(m.team1).toLowerCase();
-        const tag2 = getTeamTagByName(m.team2).toLowerCase();
-        const mapsStr = (m.maps || []).map(mp => mp.map).join(' ').toLowerCase();
+        const t1Obj = dataListaTimes.find(t => t.name.toLowerCase() === (m.team1||'').toLowerCase());
+        const t2Obj = dataListaTimes.find(t => t.name.toLowerCase() === (m.team2||'').toLowerCase());
+        const reg1Match = t1Obj && (t1Obj.region || '').toLowerCase().includes(query);
+        const reg2Match = t2Obj && (t2Obj.region || '').toLowerCase().includes(query);
 
-        const haystack = [
-          m.competition || '',
-          m.team1 || '',
-          m.team2 || '',
-          r1, r2, tag1, tag2,
-          m.mvp || '',
-          mapsStr
-        ].join(' ').toLowerCase();
+        const mapMatch = m.maps && m.maps.some(mp => (mp.location || '').toLowerCase().includes(query) || (mp.winner || '').toLowerCase().includes(query));
 
-        return haystack.includes(query);
+        return compMatch || t1Match || t2Match || mvpMatch || resMatch || reg1Match || reg2Match || mapMatch;
+      })
+      .map((m, idx) => ({ m, idx }))
+      .sort((a, b) => compareMatchesByRoundDesc(a.m, b.m, a.idx, b.idx))
+      .map(item => item.m);
+    }
+
+    /* =========================================================================
+       SISTEMA DE GERENCIAMENTO E CONSULTA DE MAPAS E TAGS
+    ========================================================================= */
+    function getRegisteredMapsList() {
+      const set = new Set(DEFAULT_R6_MAPS);
+      registeredConfrontos.forEach(m => {
+        if (m.maps && Array.isArray(m.maps)) {
+          m.maps.forEach(mp => {
+            if (mp.location && mp.location.trim()) {
+              set.add(mp.location.trim());
+            }
+          });
+        }
       });
+      return Array.from(set).sort();
+    }
+
+    function updateRegisteredMapsDatalist() {
+      const datalist = document.getElementById('registered-maps-list');
+      if (!datalist) return;
+      const maps = getRegisteredMapsList();
+      datalist.innerHTML = maps.map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    function pickRandomMapForRow(rowId) {
+      const row = document.getElementById(rowId);
+      if (!row) return;
+      const input = row.querySelector('.map-location-name');
+      if (!input) return;
+
+      const mapsList = getRegisteredMapsList();
+      if (mapsList.length === 0) return;
+
+      const randomMap = mapsList[Math.floor(Math.random() * mapsList.length)];
+      input.value = randomMap;
+    }
+
+    function expandTeamTagsInText(text) {
+      if (!text) return text;
+      let result = text;
+      
+      const allTeams = [...dataListaTimes, ...dataTimes].filter(t => t.tag && t.tag.trim().length >= 2);
+      allTeams.sort((a, b) => b.tag.length - a.tag.length);
+
+      const uniqueTagTeams = [];
+      allTeams.forEach(t => {
+        if (!uniqueTagTeams.some(u => u.tag.toUpperCase() === t.tag.toUpperCase())) {
+          uniqueTagTeams.push(t);
+        }
+      });
+
+      uniqueTagTeams.forEach(t => {
+        const tagRegex = new RegExp(`(?:^|\\b)${escapeRegExp(t.tag)}(?:$|\\b)`, 'gi');
+        result = result.replace(tagRegex, t.name);
+      });
+
+      return result;
+    }
+
+    /* =========================================================================
+       SISTEMA DE REGISTRO E EDIÇÃO DE CONFRONTOS
+    ========================================================================= */
+    function updateMvpPlayerDropdown() {
+      const descText = (document.getElementById('text-match-desc').value || '').trim();
+      const datalist = document.getElementById('mvp-players-list');
+      if (!datalist) return;
+
+      datalist.innerHTML = '';
+
+      if (!descText) {
+        dataJogadores.forEach(j => {
+          const opt = document.createElement('option');
+          opt.value = j.name;
+          opt.label = `${j.name} (${j.team})`;
+          datalist.appendChild(opt);
+        });
+        return;
+      }
+
+      const parsed = parseMatchText(descText);
+      let playersFiltered = [];
+
+      if (parsed && (parsed.team1 || parsed.team2)) {
+        playersFiltered = dataJogadores.filter(j => {
+          const tNorm = j.team.toLowerCase().trim();
+          const t1Norm = parsed.team1.toLowerCase().trim();
+          const t2Norm = parsed.team2.toLowerCase().trim();
+          return tNorm === t1Norm || tNorm === t2Norm;
+        });
+      }
+
+      if (playersFiltered.length === 0) playersFiltered = dataJogadores;
+
+      playersFiltered.forEach(j => {
+        const opt = document.createElement('option');
+        opt.value = j.name;
+        opt.label = `${j.name} (${j.team})`;
+        datalist.appendChild(opt);
+      });
+    }
+
+    function pickRandomMvp(onlyWinner = false) {
+      const descText = (document.getElementById('text-match-desc').value || '').trim();
+      if (!descText) {
+        alert('⚠️ Digite primeiro o resumo do confronto no campo de texto para identificar as equipes.');
+        return;
+      }
+
+      const parsed = parseMatchText(descText);
+      if (!parsed) {
+        alert('⚠️ Não foi possível identificar as equipes no resumo digitado.');
+        return;
+      }
+
+      let candidatePlayers = [];
+
+      if (onlyWinner) {
+        let winnerTeamName = '';
+        if (parsed.score1 > parsed.score2) winnerTeamName = parsed.team1;
+        else if (parsed.score2 > parsed.score1) winnerTeamName = parsed.team2;
+        
+        if (!winnerTeamName) {
+          alert('⚠️ O confronto terminou em empate! Escolha "Qualquer" para sortear entre os dois times.');
+          return;
+        }
+
+        candidatePlayers = dataJogadores.filter(j => j.team.toLowerCase().trim() === winnerTeamName.toLowerCase().trim());
+      } else {
+        candidatePlayers = dataJogadores.filter(j => {
+          const tNorm = j.team.toLowerCase().trim();
+          return tNorm === parsed.team1.toLowerCase().trim() || tNorm === parsed.team2.toLowerCase().trim();
+        });
+      }
+
+      if (candidatePlayers.length === 0) {
+        alert('⚠️ Nenhum jogador encontrado cadastrado para esta(s) equipe(s).');
+        return;
+      }
+
+      const randomPlayer = candidatePlayers[Math.floor(Math.random() * candidatePlayers.length)];
+      document.getElementById('text-match-mvp').value = randomPlayer.name;
+    }
+
+    function addMapRow(locationVal = '', winnerVal = '') {
+      const container = document.getElementById('map-rows-container');
+      const rowId = 'map-row-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4);
+
+      const div = document.createElement('div');
+      div.id = rowId;
+      div.className = "flex flex-col md:flex-row items-center gap-2 bg-[#21262d] border border-dark p-1.5 rounded-lg";
+
+      div.innerHTML = `
+        <div class="flex-1 w-full flex items-center gap-1">
+          <input type="text" list="registered-maps-list" class="map-location-name w-full bg-[#161b22] border border-dark rounded px-2.5 py-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500" value="${locationVal}" placeholder="Nome do Mapa / Local (escreva ou escolha)">
+          <button type="button" onclick="pickRandomMapForRow('${rowId}')" title="Escolher Mapa Aleatório" class="px-2 py-1 bg-purple-500/20 text-purple-300 border border-purple-500/30 hover:bg-purple-500/40 text-[10px] font-bold rounded shrink-0 flex items-center gap-1">
+            🎲 <span class="hidden sm:inline">Aleatório</span>
+          </button>
+        </div>
+        <div class="flex-1 w-full">
+          <input type="text" class="map-winner-desc w-full bg-[#161b22] border border-dark rounded px-2.5 py-1 text-xs font-bold text-yellow-400 focus:outline-none focus:border-blue-500" value="${winnerVal}" placeholder="Vencedor / Placar do Mapa (ex: LLL 7x5 ou Loud)">
+        </div>
+        <button type="button" onclick="document.getElementById('${rowId}').remove()" class="text-red-400 hover:text-red-300 font-bold p-1">❌</button>
+      `;
+
+      container.appendChild(div);
+      updateRegisteredMapsDatalist();
+    }
+
+    function parseMatchText(descText) {
+      if (!descText) return null;
+      const text = descText.trim();
+
+      const allKnownTeams = [...dataListaTimes, ...dataTimes];
+      const uniqueTeamsMap = new Map();
+      allKnownTeams.forEach(t => {
+        if (t && t.name && !uniqueTeamsMap.has(t.name.toLowerCase().trim())) {
+          uniqueTeamsMap.set(t.name.toLowerCase().trim(), t);
+        }
+      });
+      const teamsList = Array.from(uniqueTeamsMap.values());
+
+      let candidateMatches = [];
+
+      teamsList.forEach(t => {
+        const nameNorm = (t.name || '').toLowerCase().trim();
+        const tagNorm = (t.tag || '').toLowerCase().trim();
+
+        if (nameNorm.length >= 2) {
+          const nameRegex = new RegExp(`(?:^|\\b)${escapeRegExp(nameNorm)}(?:$|\\b)`, 'gi');
+          let m;
+          while ((m = nameRegex.exec(text)) !== null) {
+            candidateMatches.push({
+              team: t,
+              start: m.index,
+              end: m.index + nameNorm.length,
+              length: nameNorm.length
+            });
+          }
+        }
+
+        if (tagNorm.length >= 2) {
+          const tagRegex = new RegExp(`(?:^|\\b)${escapeRegExp(tagNorm)}(?:$|\\b)`, 'gi');
+          let m;
+          while ((m = tagRegex.exec(text)) !== null) {
+            candidateMatches.push({
+              team: t,
+              start: m.index,
+              end: m.index + tagNorm.length,
+              length: tagNorm.length
+            });
+          }
+        }
+      });
+
+      candidateMatches.sort((a, b) => b.length - a.length);
+
+      const nonOverlapping = [];
+      candidateMatches.forEach(cand => {
+        const hasOverlap = nonOverlapping.some(existing => {
+          return !(cand.end <= existing.start || cand.start >= existing.end);
+        });
+        if (!hasOverlap) {
+          nonOverlapping.push(cand);
+        }
+      });
+
+      nonOverlapping.sort((a, b) => a.start - b.start);
+
+      const uniqueMatches = [];
+      nonOverlapping.forEach(m => {
+        if (!uniqueMatches.some(u => u.team.name.toLowerCase().trim() === m.team.name.toLowerCase().trim())) {
+          uniqueMatches.push(m);
+        }
+      });
+
+      if (uniqueMatches.length < 2) return null;
+
+      const team1Obj = uniqueMatches[0].team;
+      const team2Obj = uniqueMatches[1].team;
+
+      let s1 = 0, s2 = 0;
+      const scoreMatch = text.match(/([0-9]+)\s*[:x-]\s*([0-9]+)/i);
+
+      if (scoreMatch) {
+        s1 = parseInt(scoreMatch[1], 10);
+        s2 = parseInt(scoreMatch[2], 10);
+      }
+
+      return {
+        team1: team1Obj.name,
+        logo1: team1Obj.logo,
+        team2: team2Obj.name,
+        logo2: team2Obj.logo,
+        score1: s1,
+        score2: s2
+      };
+    }
+
+    function submitTextMatch() {
+      const comp = (document.getElementById('text-match-comp').value || 'Campeonato').trim();
+      const phase = (document.getElementById('text-match-phase').value || '').trim();
+      const roundVal = (document.getElementById('text-match-round').value || '').trim();
+      const descText = (document.getElementById('text-match-desc').value || '').trim();
+      const mvpVal = (document.getElementById('text-match-mvp').value || '').trim();
+
+      if (!descText) {
+        alert('⚠️ Digite o resumo do confronto no campo de texto.');
+        return;
+      }
+
+      const parsed = parseMatchText(descText);
+      if (!parsed) {
+        alert('⚠️ Não foi possível identificar as duas equipes no texto. Certifique-se de usar os nomes ou TAGs cadastrados.');
+        return;
+      }
+
+      localStorage.setItem('gcr6_last_comp', comp);
+      localStorage.setItem('gcr6_last_phase', phase);
+      localStorage.setItem('gcr6_last_round', roundVal);
+
+      let mvpTeamVal = '';
+      let mvpTeamLogoVal = '';
+      if (mvpVal) {
+        const pObj = dataJogadores.find(j => j.name.toLowerCase().trim() === mvpVal.toLowerCase().trim());
+        if (pObj) {
+          if (pObj.team.toLowerCase().trim() === parsed.team1.toLowerCase().trim() || pObj.team.toLowerCase().trim() === parsed.team2.toLowerCase().trim()) {
+            mvpTeamVal = pObj.team;
+          } else {
+            mvpTeamVal = parsed.score1 >= parsed.score2 ? parsed.team1 : parsed.team2;
+          }
+        } else {
+          mvpTeamVal = parsed.score1 >= parsed.score2 ? parsed.team1 : parsed.team2;
+        }
+        mvpTeamLogoVal = getTeamLogoByName(mvpTeamVal);
+      }
+
+      const mapRows = document.querySelectorAll('#map-rows-container > div');
+      const mapsData = [];
+
+      mapRows.forEach(row => {
+        const loc = (row.querySelector('.map-location-name').value || '').trim();
+        let win = (row.querySelector('.map-winner-desc').value || '').trim();
+        win = expandTeamTagsInText(win);
+
+        if (loc || win) {
+          mapsData.push({ location: loc || 'Local/Mapa', winner: win || '-' });
+        }
+      });
+
+      let formattedComp = phase ? `${comp} - ${phase}` : comp;
+
+      let resultText = descText;
+      if (parsed.score1 > parsed.score2) {
+        resultText = `Vitória da ${parsed.team1} ${parsed.score1}x${parsed.score2}`;
+      } else if (parsed.score2 > parsed.score1) {
+        resultText = `Vitória da ${parsed.team2} ${parsed.score2}x${parsed.score1}`;
+      } else if (parsed.score1 === parsed.score2 && parsed.score1 > 0) {
+        resultText = `Empate ${parsed.score1}x${parsed.score2}`;
+      }
+
+      if (editingMatchId) {
+        const index = registeredConfrontos.findIndex(m => m.id === editingMatchId);
+        if (index !== -1) {
+          registeredConfrontos[index] = {
+            ...registeredConfrontos[index],
+            competition: formattedComp,
+            rawComp: comp,
+            phase: phase,
+            round: roundVal,
+            team1: parsed.team1,
+            logo1: parsed.logo1,
+            score1: parsed.score1,
+            score2: parsed.score2,
+            team2: parsed.team2,
+            logo2: parsed.logo2,
+            resultText: resultText,
+            originalText: descText,
+            mvp: mvpVal,
+            mvpTeam: mvpTeamVal || registeredConfrontos[index].mvpTeam || '',
+            mvpTeamLogo: mvpTeamLogoVal || getTeamLogoByName(mvpTeamVal) || registeredConfrontos[index].mvpTeamLogo || '',
+            maps: mapsData
+          };
+        }
+        alert(`✅ Confronto atualizado com sucesso!`);
+      } else {
+        const matchObj = {
+          id: Date.now() + Math.random(),
+          competition: formattedComp,
+          rawComp: comp,
+          phase: phase,
+          round: roundVal,
+          team1: parsed.team1,
+          logo1: parsed.logo1,
+          score1: parsed.score1,
+          score2: parsed.score2,
+          team2: parsed.team2,
+          logo2: parsed.logo2,
+          resultText: resultText,
+          originalText: descText,
+          mvp: mvpVal,
+          mvpTeam: mvpTeamVal,
+          mvpTeamLogo: mvpTeamLogoVal,
+          maps: mapsData,
+          date: new Date().toLocaleDateString('pt-BR')
+        };
+        registeredConfrontos.unshift(matchObj);
+        alert(`✅ Confronto registrado com sucesso!`);
+      }
+
+      localStorage.setItem('gcr6_match_history', JSON.stringify(registeredConfrontos));
+      scheduleCloudSave('matches');
+
+      cancelMatchEdit();
+      renderRegisteredMatchesTable();
+      renderConfronto();
+      renderEstatistica();
+      updateRegisteredMapsDatalist();
+    }
+
+    function editMatchFromHistory(id) {
+      const match = registeredConfrontos.find(m => m.id === id);
+      if (!match) return;
+
+      editingMatchId = id;
+
+      document.getElementById('text-match-comp').value = match.rawComp || match.competition || '';
+      document.getElementById('text-match-phase').value = match.phase || '';
+      document.getElementById('text-match-round').value = match.round || '';
+      document.getElementById('text-match-desc').value = match.originalText || match.resultText || '';
+      document.getElementById('text-match-mvp').value = match.mvp || '';
+
+      updateMvpPlayerDropdown();
+
+      const container = document.getElementById('map-rows-container');
+      container.innerHTML = '';
+      if (match.maps && match.maps.length > 0) {
+        match.maps.forEach(mp => addMapRow(mp.location, mp.winner));
+      }
+
+      document.getElementById('form-match-title').innerHTML = `<span>✏️</span> Editar Confronto Registrado`;
+      document.getElementById('btn-submit-match').innerHTML = `<span>💾</span> Salvar Alterações`;
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+      document.getElementById('form-match-container').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelMatchEdit() {
+      editingMatchId = null;
+
+      const lastComp = localStorage.getItem('gcr6_last_comp') || '';
+      const lastPhase = localStorage.getItem('gcr6_last_phase') || '';
+      const lastRound = localStorage.getItem('gcr6_last_round') || '';
+      document.getElementById('text-match-comp').value = lastComp;
+      document.getElementById('text-match-phase').value = lastPhase;
+      document.getElementById('text-match-round').value = lastRound;
+      document.getElementById('text-match-desc').value = '';
+      document.getElementById('text-match-mvp').value = '';
+      document.getElementById('map-rows-container').innerHTML = '';
+
+      document.getElementById('form-match-title').innerHTML = `<span>📝</span> Registrar Confronto`;
+      document.getElementById('btn-submit-match').innerHTML = `<span>💾</span> Salvar Confronto`;
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
     }
 
     function toggleMvpStatsModal() {
       const panel = document.getElementById('mvp-stats-panel');
-      panel.classList.toggle('hidden');
-      renderMvpStatsPanel();
+      if (panel) {
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) {
+          renderMvpStatsPanel(getFilteredRegisteredMatches());
+        }
+      }
     }
 
-    function renderMvpStatsPanel() {
-      const list = document.getElementById('mvp-stats-list');
-      const filtered = getFilteredMatches();
+    function renderMvpStatsPanel(matchesList = null) {
+      const listContainer = document.getElementById('mvp-stats-list');
+      if (!listContainer) return;
+
+      const sourceMatches = matchesList || getFilteredRegisteredMatches();
       const counts = {};
 
-      filtered.forEach(m => {
-        if (m.mvp && m.mvp !== '-' && m.mvp.trim() !== '') {
-          const p = m.mvp.trim();
-          counts[p] = (counts[p] || 0) + 1;
+      sourceMatches.forEach(m => {
+        if (m.mvp && m.mvp.trim()) {
+          const name = m.mvp.trim();
+          counts[name] = (counts[name] || 0) + 1;
         }
       });
 
       const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
       if (sorted.length === 0) {
-        list.innerHTML = `<span class="text-gray-500 text-xs">Nenhum MVP registrado no filtro atual.</span>`;
+        listContainer.innerHTML = `<span class="text-gray-500">Nenhum MVP registrado para os filtros atuais.</span>`;
         return;
       }
 
-      list.innerHTML = sorted.map(([player, count], idx) => `
-        <div class="bg-[#161b22] border border-dark px-3 py-1.5 rounded-lg flex items-center gap-2">
-          <span class="font-bold text-gray-400 text-[11px]">${idx + 1}º</span>
-          <span class="font-extrabold ${getPlayerNameColorClass(player)}">${player}</span>
-          <span class="bg-purple-500/20 text-purple-300 border border-purple-500/30 px-2 py-0.5 rounded font-black text-xs">${count}x MVP</span>
-        </div>
-      `).join('');
-    }
+      listContainer.innerHTML = sorted.map(([player, count]) => {
+        const pObj = dataJogadores.find(j => j.name.toLowerCase().trim() === player.toLowerCase().trim());
+        const currentTeamName = pObj ? pObj.team : '';
+        const logoUrl = getTeamLogoByName(currentTeamName);
+        const logoHtml = logoUrl ? createLogoHtml(logoUrl, "w-4 h-4") : '';
 
-    function deleteMatch(id) {
-      registeredConfrontos = registeredConfrontos.filter(m => m.id !== id);
-      localStorage.setItem('gcr6_match_history', JSON.stringify(registeredConfrontos));
-      scheduleCloudSave('matches');
-      if (editingMatchId === id) cancelMatchEdit();
-      updateRegisteredMapsDatalist();
-      updateTableCompDropdownOptions();
-      updateStatsCompDropdownOptions();
-      renderRegisteredMatchesTable();
-      renderConfronto();
-      renderEstatistica();
-    }
-
-    function clearMatchHistory() {
-      if (confirm("Tem certeza que deseja apagar todo o histórico de confrontos?")) {
-        registeredConfrontos = [];
-        localStorage.removeItem('gcr6_match_history');
-        scheduleCloudSave('matches');
-        cancelMatchEdit();
-        updateRegisteredMapsDatalist();
-        updateTableCompDropdownOptions();
-        updateStatsCompDropdownOptions();
-        renderRegisteredMatchesTable();
-        renderConfronto();
-        renderEstatistica();
-      }
+        return `
+          <span class="px-2.5 py-1 rounded bg-yellow-500/10 border border-yellow-500/30 text-yellow-300 font-bold flex items-center gap-1.5">
+            ${logoHtml}
+            <span class="${getPlayerNameColorClass(player, 'text-yellow-300')}">⭐ ${player}:</span>
+            <span class="text-white font-mono font-black">${count}x</span>
+          </span>
+        `;
+      }).join('');
     }
 
     function renderRegisteredMatchesTable() {
       const body = document.getElementById('registered-matches-body');
       if (!body) return;
 
-      const filtered = getFilteredMatches();
+      const filtered = getFilteredRegisteredMatches();
+
+      renderTableCompFilterDropdown();
+      renderMvpStatsPanel(filtered);
 
       if (filtered.length === 0) {
-        body.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-xs text-gray-500">Nenhum confronto encontrado para a busca ou ainda não registrado.</td></tr>`;
-        renderMvpStatsPanel();
+        body.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-xs text-gray-500">Nenhum confronto encontrado com os filtros selecionados.</td></tr>`;
         return;
       }
 
       body.innerHTML = filtered.map(m => {
-        const s1 = parseInt(m.score1);
-        const s2 = parseInt(m.score2);
-        const logo1 = createLogoHtml(getTeamLogoByName(m.team1), "w-5 h-5");
-        const logo2 = createLogoHtml(getTeamLogoByName(m.team2), "w-5 h-5");
-        const reg1 = getTeamRegionByName(m.team1);
-        const reg2 = getTeamRegionByName(m.team2);
+        const logo1Html = createLogoHtml(m.logo1, "w-5 h-5");
+        const logo2Html = createLogoHtml(m.logo2, "w-5 h-5");
 
-        let resultBadge = '';
-        if (s1 > s2) {
-          resultBadge = `<span class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold text-[11px]">🏆 ${m.team1}</span>`;
-        } else if (s2 > s1) {
-          resultBadge = `<span class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold text-[11px]">🏆 ${m.team2}</span>`;
-        } else {
-          resultBadge = `<span class="bg-gray-500/15 text-gray-400 border border-gray-500/30 px-2.5 py-0.5 rounded-full font-bold text-[11px]">🤝 Empate</span>`;
-        }
+        const isEmpate = m.score1 === m.score2;
 
-        let mapsBadges = '<span class="text-gray-600 text-[11px]">-</span>';
+        let mapsHtml = '-';
         if (m.maps && m.maps.length > 0) {
-          mapsBadges = `<div class="flex flex-wrap gap-1">`;
-          m.maps.forEach(mp => {
-            mapsBadges += `<span class="bg-[#21262d] border border-dark px-2 py-0.5 rounded text-[11px] font-mono text-gray-300 font-semibold">${mp.map} (${mp.score1}x${mp.score2})</span>`;
-          });
-          mapsBadges += `</div>`;
+          mapsHtml = m.maps.map(mp => `
+            <div class="text-[10px] bg-[#161b22] border border-dark px-1.5 py-0.5 rounded my-0.5 flex items-center justify-between gap-1.5">
+              <span class="text-gray-300 font-bold truncate">${mp.location}:</span>
+              <span class="text-yellow-400 font-extrabold shrink-0">${mp.winner}</span>
+            </div>
+          `).join('');
         }
 
-        const mvpBadge = (m.mvp && m.mvp !== '-')
-          ? `<span class="bg-yellow-500/15 text-yellow-300 border border-yellow-500/30 px-2.5 py-0.5 rounded-full font-bold text-[11px]">⭐ <span class="${getPlayerNameColorClass(m.mvp, 'text-yellow-300')}">${m.mvp}</span></span>`
-          : `<span class="text-gray-600 text-[11px]">-</span>`;
+        let mvpBadge = '<span class="text-gray-500">-</span>';
 
-        const roundCell = m.round
-          ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono font-extrabold text-[11px]">${m.round}</span>`
-          : `<span class="text-gray-600 text-[11px]">-</span>`;
+        if (m.mvp && m.mvp.trim()) {
+          const pObjCurrent = dataJogadores.find(j => j.name.toLowerCase().trim() === m.mvp.toLowerCase().trim());
+          const currentTeamName = pObjCurrent ? pObjCurrent.team : '';
+          const currentTeamLogoUrl = getTeamLogoByName(currentTeamName);
+
+          let matchTeamName = m.mvpTeam || '';
+          if (!matchTeamName) {
+            matchTeamName = (pObjCurrent && (pObjCurrent.team.toLowerCase().trim() === m.team1.toLowerCase().trim() || pObjCurrent.team.toLowerCase().trim() === m.team2.toLowerCase().trim()))
+              ? pObjCurrent.team
+              : m.team1;
+          }
+
+          const matchTeamLogoUrl = m.mvpTeamLogo || getTeamLogoByName(matchTeamName);
+
+          const matchLogoHtml = matchTeamLogoUrl ? createLogoHtml(matchTeamLogoUrl, "w-4 h-4") : '';
+          const currentLogoHtml = currentTeamLogoUrl ? createLogoHtml(currentTeamLogoUrl, "w-4 h-4") : '';
+
+          const hasChangedTeam = currentTeamName && matchTeamName && currentTeamName.toLowerCase().trim() !== matchTeamName.toLowerCase().trim();
+
+          let rightLogoHtml = '';
+          if (hasChangedTeam && currentLogoHtml) {
+            rightLogoHtml = `<span class="flex items-center gap-1 text-[10px] text-gray-400 font-semibold border-l border-dark pl-1.5 ml-1" title="Time Atual: ${currentTeamName}">${currentLogoHtml}</span>`;
+          }
+
+          mvpBadge = `
+            <span class="px-2.5 py-1 rounded-lg bg-yellow-500/10 text-yellow-300 border border-yellow-500/30 font-bold text-xs inline-flex items-center gap-1.5 shadow-sm">
+              ${matchLogoHtml}
+              <span class="${getPlayerNameColorClass(m.mvp, 'text-yellow-300')}">⭐ ${m.mvp}</span>
+              ${getPlayerStarsBadgeHtml(m.mvp, true)}
+              ${rightLogoHtml}
+            </span>
+          `;
+        }
 
         return `
           <tr class="hover:bg-dark-hover/50">
-            <td class="px-3 py-2.5 text-center whitespace-nowrap">${roundCell}</td>
-            <td class="px-3 py-2.5 text-xs font-bold text-blue-400">${m.competition || 'Campeonato'}</td>
+            <td class="px-3 py-2.5 font-semibold text-blue-400">${m.competition}</td>
             <td class="px-3 py-2.5 text-right font-bold text-white">
-              <div class="flex items-center justify-end gap-2">
-                ${reg1 ? `<span class="text-[10px] text-gray-500 font-mono">[${reg1}]</span>` : ''}
+              <div class="flex items-center justify-end gap-1.5">
                 <span>${m.team1}</span>
-                ${logo1}
+                ${logo1Html}
               </div>
             </td>
-            <td class="px-3 py-2.5 text-center font-mono font-extrabold text-sm text-white">
-              <span class="bg-[#21262d] border border-dark px-2.5 py-1 rounded-md">${m.score1} x ${m.score2}</span>
-            </td>
+            <td class="px-3 py-2.5 text-center font-black text-yellow-400 bg-black/20 font-mono">${m.score1} x ${m.score2}</td>
             <td class="px-3 py-2.5 font-bold text-white">
-              <div class="flex items-center gap-2">
-                ${logo2}
+              <div class="flex items-center gap-1.5">
+                ${logo2Html}
                 <span>${m.team2}</span>
-                ${reg2 ? `<span class="text-[10px] text-gray-500 font-mono">[${reg2}]</span>` : ''}
               </div>
             </td>
-            <td class="px-3 py-2.5 text-center">${resultBadge}</td>
-            <td class="px-3 py-2.5">${mapsBadges}</td>
+            <td class="px-3 py-2.5 text-center font-extrabold ${isEmpate ? 'text-amber-400' : 'text-emerald-400'}">${m.resultText || m.originalText}</td>
+            <td class="px-3 py-2.5">${mapsHtml}</td>
             <td class="px-3 py-2.5 text-center">${mvpBadge}</td>
             <td class="px-3 py-2.5 text-center whitespace-nowrap">
-              <button onclick="editMatch('${m.id}')" class="text-xs text-blue-400 hover:text-blue-300 font-bold p-1 mr-1" title="Editar Confronto">✏️</button>
-              <button onclick="deleteMatch('${m.id}')" class="text-xs text-red-400 hover:text-red-300 font-bold p-1" title="Excluir Confronto">🗑️</button>
+              <button onclick="editMatchFromHistory(${m.id})" class="text-xs text-blue-400 hover:text-blue-300 font-bold p-1 mr-1" title="Editar Confronto">✏️</button>
+              <button onclick="deleteMatchFromHistory(${m.id})" class="text-xs text-red-400 hover:text-red-300 font-bold p-1" title="Excluir Confronto">🗑️</button>
             </td>
           </tr>
         `;
       }).join('');
-
-      renderMvpStatsPanel();
     }
 
-    /* =========================================================================
-       FETCH & PARSE INICIAL DAS PLANILHAS
-    ========================================================================= */
-    async function init(forceRefresh = false) {
-      const btnRefresh = document.getElementById('btn-refresh');
-      const statusLabel = document.getElementById('last-updated');
-      if (btnRefresh) {
-        btnRefresh.disabled = true;
-        btnRefresh.innerHTML = '<span>⏳</span> A atualizar...';
+    function deleteMatchFromHistory(id) {
+      if (confirm('Deseja realmente remover este confronto do histórico?')) {
+        registeredConfrontos = registeredConfrontos.filter(m => m.id !== id);
+        localStorage.setItem('gcr6_match_history', JSON.stringify(registeredConfrontos));
+        scheduleCloudSave('matches');
+        renderRegisteredMatchesTable();
+        renderConfronto();
+        renderEstatistica();
+        updateRegisteredMapsDatalist();
       }
-      if (statusLabel && forceRefresh) {
-        statusLabel.textContent = 'A buscar alterações na planilha...';
-      }
+    }
 
-      const savedRound = localStorage.getItem('gcr6_last_match_round');
-      const roundInputEl = document.getElementById('text-match-round');
-      if (roundInputEl && savedRound && !editingMatchId) {
-        roundInputEl.value = savedRound;
+    function clearMatchHistory() {
+      if (confirm('Tem certeza que deseja apagar todo o histórico de confrontos registrados?')) {
+        registeredConfrontos = [];
+        localStorage.removeItem('gcr6_match_history');
+        scheduleCloudSave('matches');
+        renderRegisteredMatchesTable();
+        renderConfronto();
+        renderEstatistica();
+        updateRegisteredMapsDatalist();
       }
+    }
+
+    async function fetchCsvData(url, parseFn) {
+      if (!url) return [];
+      let cleanUrl = url.trim();
+      if (cleanUrl.includes('/pubhtml')) cleanUrl = cleanUrl.replace('/pubhtml', '/pub?output=csv');
+      if (cleanUrl.includes('/edit')) cleanUrl = cleanUrl.replace(/\/edit.*$/, '/export?format=csv');
+      
+      cleanUrl += (cleanUrl.includes('?') ? '&' : '?') + 't=' + new Date().getTime();
 
       try {
-        await loadCloudState();
-
-        const cb = forceRefresh ? `&cb=${Date.now()}` : '';
-        const [resTimes, resHist, resJog, resListaTimes, resHistCamp, resHistMvp, resListaCamps, resTransferencias] = await Promise.all([
-          fetch(CSV_URL_TIMES + cb, { cache: 'no-store' }),
-          fetch(CSV_URL_HISTORICO + cb, { cache: 'no-store' }),
-          fetch(CSV_URL_JOGADORES + cb, { cache: 'no-store' }),
-          fetch(CSV_URL_LISTA_TIMES + cb, { cache: 'no-store' }),
-          fetch(CSV_URL_HIST_CAMPEOES + cb, { cache: 'no-store' }),
-          fetch(CSV_URL_HIST_MVPS + cb, { cache: 'no-store' }),
-          fetch(CSV_URL_LISTA_CAMPS + cb, { cache: 'no-store' }),
-          fetch(CSV_URL_TRANSFERENCIAS + cb, { cache: 'no-store' })
-        ]);
-
-        const rowsTimes = parseCsvRows(await resTimes.text());
-        const rowsHist = parseCsvRows(await resHist.text());
-        const rowsJog = parseCsvRows(await resJog.text());
-        const rowsListaTimes = parseCsvRows(await resListaTimes.text());
-        const rowsHistCamp = parseCsvRows(await resHistCamp.text());
-        const rowsHistMvp = parseCsvRows(await resHistMvp.text());
-        const rowsListaCamps = parseCsvRows(await resListaCamps.text());
-        const rowsTransferencias = parseCsvRows(await resTransferencias.text());
-
-        // 1. Times (Col A: Time | Col B: Logo | Col C: TAG | Col D: Região | Col E: Títulos)
-        dataTimes = rowsTimes.slice(1).map(r => ({
-          name: r[0] || '',
-          logo: r[1] || '',
-          tag: r[2] || '',
-          region: (r[3] || '').toUpperCase(),
-          titles: parseInt(r[4] || '0', 10)
-        })).filter(t => t.name !== '');
-
-        // 2. Histórico Geral (Col A: Competição | Col B: Temporada | Col C: Campeão | Col D: Logo | Col E: TAG | Col F: Região)
-        dataHistorico = rowsHist.slice(1).map(r => ({
-          comp: r[0] || '',
-          season: r[1] || '',
-          champion: r[2] || '',
-          logo: r[3] || '',
-          tag: r[4] || '',
-          region: (r[5] || '').toUpperCase()
-        })).filter(h => h.comp !== '' || h.champion !== '');
-
-        // 3. Jogadores (Col A: Jogador | Col B: Time | Col C: Logo | Col D: Naturalidade | Col E: Títulos | Col F: MVPs | Col G: Sexo)
-        dataJogadores = rowsJog.slice(1).map(r => ({
-          name: r[0] || '',
-          team: r[1] || '',
-          logo: r[2] || '',
-          naturalidade: (r[3] || '').toUpperCase(),
-          titles: parseInt(r[4] || '0', 10),
-          mvps: parseInt(r[5] || '0', 10),
-          sexo: (r[6] || '').toUpperCase().trim()
-        })).filter(j => j.name !== '');
-
-        // 4. Lista de Times (Col A: Time | Col B: Logo | Col C: TAG | Col D: Região | Col E: Títulos | Col F: Melhor Jogador)
-        dataListaTimes = rowsListaTimes.slice(1).map(r => ({
-          name: r[0] || '',
-          logo: r[1] || '',
-          tag: r[2] || '',
-          region: (r[3] || '').toUpperCase(),
-          titles: parseInt(r[4] || '0', 10),
-          starPlayer: r[5] || ''
-        })).filter(t => t.name !== '');
-
-        // 5. Histórico de Campeões (gid=1867864365)
-        const headerCamp = (rowsHistCamp[0] || []).map(h => h.toLowerCase());
-        const hasCampPlayerCol = headerCamp[2]?.includes('jogador') || headerCamp[2]?.includes('player');
-        dataHistCampeoes = rowsHistCamp.slice(1).map(r => {
-          if (hasCampPlayerCol) {
-            return {
-              comp: r[0] || '',
-              season: r[1] || '',
-              entity: r[2] || '',
-              team: r[3] || '',
-              logo: r[4] || '',
-              tag: r[5] || '',
-              region: (r[6] || r[5] || '').toUpperCase()
-            };
+        const res = await fetch(cleanUrl, {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
           }
-          return {
-            comp: r[0] || '',
-            season: r[1] || '',
-            entity: r[2] || '',
-            team: '',
-            logo: r[3] || '',
-            tag: r[4] || '',
-            region: (r[5] || '').toUpperCase()
-          };
-        }).filter(c => c.comp !== '' || c.entity !== '');
-
-        // 6. Histórico de MVPs (gid=177392940 - Col A: Competição | Col B: Temporada | Col C: MVP | Col D: Time | Col E: Logo | Col F: Região)
-        const headerMvp = (rowsHistMvp[0] || []).map(h => h.toLowerCase());
-        const idxMvpComp = headerMvp.findIndex(h => h.includes('competi') || h.includes('torneio'));
-        const idxMvpSeason = headerMvp.findIndex(h => h.includes('temporada') || h.includes('ano'));
-        const idxMvpPhase = headerMvp.findIndex(h => h.includes('fase') || h.includes('etapa'));
-        const idxMvpPlayer = headerMvp.findIndex(h => h.includes('mvp') || h.includes('jogador'));
-        const idxMvpTeam = headerMvp.findIndex(h => h.includes('time') || h.includes('equipe'));
-        const idxMvpLogo = headerMvp.findIndex(h => h.includes('logo') || h.includes('escudo'));
-        const idxMvpRegion = headerMvp.findIndex(h => h.includes('regi'));
-
-        dataHistMvps = rowsHistMvp.slice(1).map(r => ({
-          comp: r[idxMvpComp !== -1 ? idxMvpComp : 0] || '',
-          season: r[idxMvpSeason !== -1 ? idxMvpSeason : 1] || '',
-          phase: idxMvpPhase !== -1 ? (r[idxMvpPhase] || '') : '',
-          entity: r[idxMvpPlayer !== -1 ? idxMvpPlayer : 2] || '',
-          team: r[idxMvpTeam !== -1 ? idxMvpTeam : 3] || '',
-          logo: r[idxMvpLogo !== -1 ? idxMvpLogo : 4] || '',
-          tag: '',
-          region: (r[idxMvpRegion !== -1 ? idxMvpRegion : 5] || '').toUpperCase()
-        })).filter(m => m.comp !== '' || m.entity !== '');
-
-        // 7. Lista de Campeonatos / Ligas (gid=186098930)
-        const headerCamps = (rowsListaCamps[0] || []).map(h => h.toLowerCase());
-        const idxCampLeague = headerCamps.findIndex(h => h.includes('liga') || h.includes('campeonato') || h.includes('competi') || h.includes('nome'));
-        const idxCampRegion = headerCamps.findIndex(h => h.includes('regi'));
-        const idxCampTeam = headerCamps.findIndex(h => h.includes('time') || h.includes('equipe'));
-        const idxCampType = headerCamps.findIndex(h => h.includes('tipo') || h.includes('categoria'));
-
-        dataListaCamps = rowsListaCamps.slice(1).map(r => ({
-          league: r[idxCampLeague !== -1 ? idxCampLeague : 0] || '',
-          region: (r[idxCampRegion !== -1 ? idxCampRegion : 1] || '').toUpperCase(),
-          team: idxCampTeam !== -1 ? (r[idxCampTeam] || '') : '',
-          type: idxCampType !== -1 ? (r[idxCampType] || '') : ''
-        })).filter(c => c.league !== '' || c.region !== '');
-
-        // 8. Transferências (gid=1257576838)
-        const headerTr = (rowsTransferencias[0] || []).map(h => h.toLowerCase());
-        const idxTrPlayer = headerTr.findIndex(h => h.includes('jogador') || h.includes('player') || h.includes('nome'));
-        const idxTrHistory = headerTr.findIndex(h => h.includes('hist') || h.includes('altera') || h.includes('movimenta'));
-        const idxTrTitles = headerTr.findIndex(h => h.includes('título') || h.includes('titulo') || h.includes('detalhe') || h.includes('conquista'));
-        const idxTrWindow = headerTr.findIndex(h => h.includes('janela') || h.includes('temporada') || h.includes('per') || h.includes('data'));
-        const idxTrFrom = headerTr.findIndex(h => h.includes('saiu') || h.includes('anterior') || h.includes('origem') || h.includes('de'));
-        const idxTrTo = headerTr.findIndex(h => h.includes('entrou') || h.includes('novo') || h.includes('destino') || h.includes('para'));
-
-        dataTransferenciasRaw = rowsTransferencias.slice(1).map((r, idx) => {
-          const playerCell = r[idxTrPlayer !== -1 ? idxTrPlayer : 0] || '';
-          const historyCell = idxTrHistory !== -1 ? (r[idxTrHistory] || '') : (idxTrFrom === -1 ? (r[1] || '') : '');
-          const titlesCell = idxTrTitles !== -1 ? (r[idxTrTitles] || '') : (r[2] || '');
-          const windowCell = idxTrWindow !== -1 ? (r[idxTrWindow] || '') : (r[3] || '');
-
-          const parsedFromComment = parseTransferHistoryComment(historyCell, playerCell);
-          const explicitFrom = idxTrFrom !== -1 && r[idxTrFrom] ? resolveCanonicalTeam(r[idxTrFrom]) : null;
-          const explicitTo = idxTrTo !== -1 && r[idxTrTo] ? resolveCanonicalTeam(r[idxTrTo]) : null;
-
-          return {
-            id: `tr_sheet_${idx + 1}`,
-            rowIndex: idx + 1,
-            player: parsedFromComment.player || playerCell.trim(),
-            historyComment: historyCell.trim(),
-            fromTeam: explicitFrom ? explicitFrom.name : parsedFromComment.fromTeam,
-            fromLogo: explicitFrom ? explicitFrom.logo : parsedFromComment.fromLogo,
-            toTeam: explicitTo ? explicitTo.name : parsedFromComment.toTeam,
-            toLogo: explicitTo ? explicitTo.logo : parsedFromComment.toLogo,
-            titlesWon: parseTitlesDetailValue(titlesCell),
-            titlesDetail: titlesCell.trim(),
-            window: windowCell.trim()
-          };
-        }).filter(tr => tr.player !== '' || tr.historyComment !== '');
-
-        if (statusLabel) {
-          statusLabel.textContent = `Atualizado às ${new Date().toLocaleTimeString('pt-BR')}`;
-        }
-
-        syncPlayersIntoPointsStore();
-        syncStarConfigUI();
-        updateAvailableRegions();
-        setupComposicoesFilters();
-        updateTransferDatalistsAndFilters();
-        setupCompetitionOptions();
-        setupConfrontoOptions();
-        setupEstatisticaOptions();
-        updateRegisteredMapsDatalist();
-        updateTableCompDropdownOptions();
-        renderAllSections();
-        renderEstatistica();
-      } catch (err) {
-        console.error(err);
-        if (statusLabel) {
-          statusLabel.textContent = 'Erro ao carregar planilha.';
-        }
-      } finally {
-        if (btnRefresh) {
-          btnRefresh.disabled = false;
-          btnRefresh.innerHTML = '<span>🔄</span> Atualizar Dados';
-        }
+        });
+        const text = await res.text();
+        if (text.includes('<!DOCTYPE') || text.includes('<html')) return [];
+        return parseFn(text);
+      } catch (e) {
+        console.error('Erro ao carregar CSV:', e);
+        return [];
       }
+    }
+
+    function parseTimesCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      const invalidNames = ['ranking geral', 'time', 'equipe', 'clube', 'nome', 'team'];
+
+      return rows.map(r => ({
+        name: r[0] || '',
+        logo: r[1] || '',
+        region: (r[2] || '').toUpperCase(),
+        tag: (r[3] || '').toUpperCase(),
+        titles: parseInt(r[4] || '0', 10) || 0
+      })).filter(t => {
+        if (!t.name) return false;
+        const norm = t.name.toLowerCase().trim();
+        return !invalidNames.includes(norm);
+      });
+    }
+
+    function parseListaTimesCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      const invalidNames = ['time', 'equipe', 'clube', 'nome', 'team'];
+
+      return rows.map(r => ({
+        name: r[0] || '',
+        logo: r[1] || '',
+        tag: (r[2] || '').toUpperCase(),
+        region: (r[3] || '').toUpperCase(),
+        titles: parseInt(r[4] || '0', 10) || 0,
+        starPlayer: r[5] || ''
+      })).filter(t => {
+        if (!t.name) return false;
+        const norm = t.name.toLowerCase().trim();
+        return !invalidNames.includes(norm);
+      });
+    }
+
+    function parseHistoricoCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      const invalidWords = ['região', 'regiao', 'geral', 'competição', 'competicao'];
+
+      return rows.map(r => ({
+        region: (r[0] || '').toUpperCase(),
+        comp: r[1] || '',
+        season: r[2] || '',
+        champion: r[3] || '',
+        logo: r[4] || '',
+        tag: (r[5] || '').toUpperCase()
+      })).filter(h => {
+        if (!h.comp && !h.champion) return false;
+        const normComp = (h.comp || '').toLowerCase().trim();
+        const normReg = (h.region || '').toLowerCase().trim();
+        return !invalidWords.includes(normComp) && !invalidWords.includes(normReg);
+      });
+    }
+
+    function parseTransferenciasCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      if (rows.length === 0) return [];
+
+      const headerRow = rows[0].map(c => (c || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+      const headerKeywords = ['jogador', 'player', 'nome', 'historico', 'alterac', 'coment', 'descri', 'moviment', 'detalhe', 'titulo', 'janela', 'momento', 'temporada'];
+      const hasHeader = headerRow.some(h => headerKeywords.some(k => h === k || h.includes(k)));
+
+      let idxPlayer = -1, idxHistory = -1, idxFrom = -1, idxTo = -1, idxTitles = -1, idxWindow = -1, idxFromLogo = -1, idxToLogo = -1;
+
+      if (hasHeader) {
+        headerRow.forEach((h, i) => {
+          if (idxPlayer === -1 && (h.includes('jog') || h.includes('player') || h === 'nome')) idxPlayer = i;
+          else if (idxHistory === -1 && (h.includes('histor') || h.includes('alterac') || h.includes('coment') || h.includes('descri') || h.includes('moviment') || h.includes('mudanc'))) idxHistory = i;
+          else if (idxFromLogo === -1 && h.includes('logo') && (h.includes('sai') || h.includes('ant') || h.includes('de') || h.includes('orig'))) idxFromLogo = i;
+          else if (idxToLogo === -1 && h.includes('logo') && (h.includes('ent') || h.includes('nov') || h.includes('atu') || h.includes('para') || h.includes('dest'))) idxToLogo = i;
+          else if (idxFrom === -1 && (h.includes('sai') || h.includes('ant') || h.includes('orig') || h === 'de' || h.includes('ex-'))) idxFrom = i;
+          else if (idxTo === -1 && (h.includes('ent') || h.includes('nov') || h.includes('atu') || h.includes('dest') || h === 'para')) idxTo = i;
+          else if (idxTitles === -1 && (h.includes('detalhe') || h.includes('titul'))) idxTitles = i;
+          else if (idxWindow === -1 && (h.includes('janel') || h.includes('moment') || h.includes('temp') || h.includes('edicao'))) idxWindow = i;
+        });
+      }
+
+      const dataRows = hasHeader ? rows.slice(1) : rows;
+      const invalidNames = ['jogador', 'player', 'nome', 'transferencias', 'transferências', 'historico de alteracao', 'histórico de alteração'];
+
+      return dataRows.map((r, rowIdx) => {
+        const urlCols = r.filter(v => /^https?:\/\//i.test(v));
+        const nonUrlCols = r.filter(v => !/^https?:\/\//i.test(v));
+
+        const detectedHistoryColIdx = r.findIndex(v => /mudou-se\s+de\s+time|\bde\s+.+?\s+para\s+.+/i.test(v || ''));
+        const effectiveHistoryIdx = idxHistory !== -1 ? idxHistory : detectedHistoryColIdx;
+
+        const detectedDetailColIdx = r.findIndex((v, i) => i !== effectiveHistoryIdx && /conquistou\s+\d+\s*t[íi]tulo|n[ãa]o\s+conquistou\s+t[íi]tulo/i.test(v || ''));
+        const effectiveTitlesIdx = idxTitles !== -1 ? idxTitles : detectedDetailColIdx;
+
+        let historyComment = effectiveHistoryIdx !== -1 ? (r[effectiveHistoryIdx] || '').trim() : '';
+        let titlesDetail = effectiveTitlesIdx !== -1 ? (r[effectiveTitlesIdx] || '').trim() : '';
+        let player = idxPlayer !== -1 ? (r[idxPlayer] || '').trim() : '';
+        let titlesWon = effectiveTitlesIdx !== -1 ? parseTitlesDetailValue(titlesDetail) : 0;
+        let win = idxWindow !== -1 ? (r[idxWindow] || '').trim() : '';
+        let fromTeam = idxFrom !== -1 ? (r[idxFrom] || '').trim() : '';
+        let toTeam = idxTo !== -1 ? (r[idxTo] || '').trim() : '';
+        let fromLogo = idxFromLogo !== -1 ? (r[idxFromLogo] || '').trim() : (urlCols[0] || '');
+        let toLogo = idxToLogo !== -1 ? (r[idxToLogo] || '').trim() : (urlCols[1] || '');
+
+        if (historyComment) {
+          const parsedComment = parseTransferHistoryComment(historyComment, player);
+          if (!player) player = parsedComment.player;
+          if (!fromTeam) fromTeam = parsedComment.fromTeam;
+          if (!toTeam) toTeam = parsedComment.toTeam;
+
+          const remainingCols = r.filter((v, idx) => {
+            if (!v || /^https?:\/\//i.test(v)) return false;
+            if (idx === idxPlayer || idx === effectiveHistoryIdx || idx === effectiveTitlesIdx) return false;
+            if (v.trim() === player) return false;
+            return true;
+          });
+
+          if (effectiveTitlesIdx === -1) {
+            const detailOrNumCol = remainingCols.find(v => /^\d+$/.test(v.trim()) || /conquistou|t[íi]tulo/i.test(v.trim()));
+            if (detailOrNumCol !== undefined) {
+              titlesDetail = detailOrNumCol.trim();
+              titlesWon = parseTitlesDetailValue(titlesDetail);
+            }
+          }
+          if (idxWindow === -1) {
+            const winCol = remainingCols.find(v =>
+              !/^\d+$/.test(v.trim()) &&
+              !/conquistou|t[íi]tulo/i.test(v.trim()) &&
+              v.trim() !== fromTeam &&
+              v.trim() !== toTeam
+            );
+            if (winCol !== undefined) win = winCol.trim();
+          }
+        } else if (!hasHeader) {
+          player = nonUrlCols[0] || '';
+          fromTeam = nonUrlCols[1] || '';
+          toTeam = nonUrlCols[2] || '';
+          titlesDetail = nonUrlCols[3] || '';
+          titlesWon = parseTitlesDetailValue(titlesDetail);
+          win = nonUrlCols[4] || '';
+        }
+
+        return {
+          id: `tr_${rowIdx}_${player}_${historyComment || (fromTeam + '_' + toTeam)}_${win}`.replace(/\s+/g, '_'),
+          rowIndex: rowIdx,
+          player: player.trim(),
+          historyComment,
+          titlesDetail,
+          fromTeam: fromTeam.trim(),
+          fromLogo,
+          toTeam: toTeam.trim(),
+          toLogo,
+          titlesWon,
+          window: win.trim()
+        };
+      }).filter(item => {
+        if (!item.player && !item.historyComment) return false;
+        return !invalidNames.includes(item.player.toLowerCase());
+      });
+    }
+
+    function isKnownTeamName(val) {
+      if (!val) return false;
+      const norm = val.toLowerCase().trim();
+      return dataListaTimes.some(t => t.name.toLowerCase().trim() === norm || (t.tag && t.tag.toLowerCase().trim() === norm))
+          || dataTimes.some(t => t.name.toLowerCase().trim() === norm || (t.tag && t.tag.toLowerCase().trim() === norm));
+    }
+
+    function isKnownPlayerName(val) {
+      if (!val) return false;
+      const norm = val.toLowerCase().trim();
+      return dataJogadores.some(j => j.name.toLowerCase().trim() === norm);
+    }
+
+    function parseHistoryEntityCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      if (rows.length === 0) return [];
+
+      const headerRow = rows[0].map(c => (c || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+      const headerKeywords = ['regiao', 'competicao', 'torneio', 'temporada', 'edicao', 'fase', 'etapa', 'stage', 'campeao', 'jogador', 'mvp', 'player', 'time', 'equipe', 'logo', 'tag'];
+      const hasHeader = headerRow.some(h => headerKeywords.some(k => h === k || h.includes(k)));
+
+      let idxReg = -1, idxComp = -1, idxSeason = -1, idxPhase = -1, idxEntity = -1, idxTeam = -1, idxLogo = -1, idxTag = -1;
+
+      if (hasHeader) {
+        headerRow.forEach((h, i) => {
+          if (idxReg === -1 && h.includes('regi')) idxReg = i;
+          else if (idxComp === -1 && (h.includes('comp') || h.includes('torneio') || h.includes('liga'))) idxComp = i;
+          else if (idxSeason === -1 && (h.includes('temp') || h.includes('edicao') || h.includes('ano'))) idxSeason = i;
+          else if (idxPhase === -1 && (h.includes('fase') || h.includes('etapa') || h.includes('stage') || h.includes('rodada'))) idxPhase = i;
+          else if (idxEntity === -1 && (h.includes('campe') || h.includes('mvp') || h.includes('jogador') || h.includes('player') || h.includes('vencedor'))) idxEntity = i;
+          else if (idxTeam === -1 && (h.includes('time') || h.includes('equipe') || h.includes('clube'))) idxTeam = i;
+          else if (idxLogo === -1 && (h.includes('logo') || h.includes('escudo') || h.includes('img'))) idxLogo = i;
+          else if (idxTag === -1 && h.includes('tag')) idxTag = i;
+        });
+      }
+
+      const dataRows = hasHeader ? rows.slice(1) : rows;
+      const invalidWords = ['região', 'regiao', 'geral', 'competição', 'competicao', 'campeão', 'campeao', 'mvp', 'jogador'];
+
+      return dataRows.map(r => {
+        if (hasHeader) {
+          const entityVal = idxEntity !== -1 ? (r[idxEntity] || '') : (r[3] || r[0] || '');
+          const teamVal = idxTeam !== -1 ? (r[idxTeam] || '') : '';
+          const phaseVal = idxPhase !== -1 ? (r[idxPhase] || '') : '';
+          const logoVal = idxLogo !== -1 ? (r[idxLogo] || '') : (r.find(v => /^https?:\/\//i.test(v)) || '');
+          const tagVal = idxTag !== -1 ? (r[idxTag] || '').toUpperCase() : '';
+          let regionVal = idxReg !== -1 ? (r[idxReg] || '').toUpperCase() : (r[0] || '').toUpperCase();
+          const compVal = idxComp !== -1 ? (r[idxComp] || '') : (r[1] || '');
+          const seasonVal = idxSeason !== -1 ? (r[idxSeason] || '') : (r[2] || '');
+
+          if (!regionVal && teamVal) regionVal = getTeamRegionByName(teamVal);
+          if (!regionVal && entityVal) {
+            const pInfo = getPlayerInfoByName(entityVal);
+            regionVal = pInfo ? (getTeamRegionByName(pInfo.team) || pInfo.naturalidade) : getTeamRegionByName(entityVal);
+          }
+
+          return {
+            region: regionVal,
+            comp: compVal,
+            season: seasonVal,
+            phase: phaseVal,
+            entity: entityVal,
+            team: teamVal,
+            logo: logoVal,
+            tag: tagVal
+          };
+        }
+
+        const logoIdx = r.findIndex(v => /^https?:\/\//i.test(v));
+        const logoVal = logoIdx !== -1 ? r[logoIdx] : '';
+        const regionVal = (r[0] || '').toUpperCase();
+        const compVal = r[1] || '';
+        const seasonVal = r[2] || '';
+
+        const extraCols = r.slice(3).filter((v, idx) => (idx + 3) !== logoIdx && v !== '');
+        let phaseVal = '';
+        let entityVal = '';
+        let teamVal = '';
+        let tagVal = '';
+
+        if (extraCols.length >= 3) {
+          const teamColIdx = extraCols.findIndex(v => isKnownTeamName(v));
+          const playerColIdx = extraCols.findIndex(v => isKnownPlayerName(v));
+
+          if (teamColIdx !== -1 && playerColIdx !== -1 && teamColIdx !== playerColIdx) {
+            teamVal = extraCols[teamColIdx];
+            entityVal = extraCols[playerColIdx];
+            const remIdx = extraCols.findIndex((_, i) => i !== teamColIdx && i !== playerColIdx);
+            if (remIdx !== -1) phaseVal = extraCols[remIdx];
+          } else if (teamColIdx === 2) {
+            phaseVal = extraCols[0];
+            entityVal = extraCols[1];
+            teamVal = extraCols[2];
+          } else {
+            entityVal = extraCols[0];
+            teamVal = extraCols[1];
+            phaseVal = extraCols[2];
+          }
+        } else if (extraCols.length === 2) {
+          entityVal = extraCols[0];
+          if (extraCols[1].length <= 5 && extraCols[1] === extraCols[1].toUpperCase() && !isKnownTeamName(extraCols[1])) {
+            tagVal = extraCols[1];
+          } else {
+            teamVal = extraCols[1];
+          }
+        } else if (extraCols.length === 1) {
+          entityVal = extraCols[0];
+        }
+
+        return {
+          region: regionVal,
+          comp: compVal,
+          season: seasonVal,
+          phase: phaseVal,
+          entity: entityVal,
+          team: teamVal,
+          logo: logoVal,
+          tag: tagVal
+        };
+      }).filter(item => {
+        if (!item.entity && !item.comp) return false;
+        const normEntity = (item.entity || '').toLowerCase().trim();
+        const normComp = (item.comp || '').toLowerCase().trim();
+        return !invalidWords.includes(normEntity) && !invalidWords.includes(normComp);
+      });
+    }
+
+    function parseListaCampsCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      if (rows.length === 0) return [];
+
+      const headerRow = rows[0].map(c => (c || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+      const headerKeywords = ['liga', 'camp', 'comp', 'nome', 'regi', 'tipo', 'time', 'equipe', 'logo'];
+      const hasHeader = headerRow.some(h => headerKeywords.some(k => h === k || h.includes(k)));
+
+      let idxRegion = -1, idxLeague = -1, idxType = -1, idxTeam = -1;
+
+      if (hasHeader) {
+        headerRow.forEach((h, i) => {
+          if (idxRegion === -1 && h.includes('regi')) idxRegion = i;
+          else if (idxLeague === -1 && (h.includes('liga') || h.includes('camp') || h.includes('comp') || h.includes('nome'))) idxLeague = i;
+          else if (idxType === -1 && (h.includes('tipo') || h.includes('categ') || h.includes('formato'))) idxType = i;
+          else if (idxTeam === -1 && (h.includes('time') || h.includes('equipe'))) idxTeam = i;
+        });
+      }
+
+      const dataRows = hasHeader ? rows.slice(1) : rows;
+      const knownRegionCodes = new Set(['BR', 'NA', 'EMEA', 'EU', 'LATAM', 'APAC', 'JP', 'KR', 'CN', 'SEA', 'OCE', 'MENA', 'MUNDIAL', 'GLOBAL']);
+
+      return dataRows.map(r => {
+        if (hasHeader) {
+          return {
+            region: idxRegion !== -1 ? (r[idxRegion] || '').toUpperCase().trim() : '',
+            league: idxLeague !== -1 ? (r[idxLeague] || '').trim() : '',
+            type: idxType !== -1 ? (r[idxType] || '').trim() : '',
+            team: idxTeam !== -1 ? (r[idxTeam] || '').trim() : ''
+          };
+        }
+
+        const nonUrlCols = r.filter(v => v && !/^https?:\/\//i.test(v));
+        const regIdx = nonUrlCols.findIndex(v => knownRegionCodes.has(v.toUpperCase().trim()));
+        if (regIdx !== -1) {
+          const region = nonUrlCols[regIdx].toUpperCase().trim();
+          const otherCols = nonUrlCols.filter((_, i) => i !== regIdx);
+          return {
+            region,
+            league: otherCols[0] || '',
+            type: otherCols[1] || '',
+            team: ''
+          };
+        }
+
+        return {
+          region: (nonUrlCols[0] || '').toUpperCase().trim(),
+          league: nonUrlCols[1] || '',
+          type: nonUrlCols[2] || '',
+          team: ''
+        };
+      }).filter(item => item.league && (item.region || item.team));
+    }
+
+    function parseJogadoresCsv(csvText) {
+      const rows = parseCsvRows(csvText);
+      if (rows.length === 0) return [];
+
+      const invalidNames = ['jogador', 'nome', 'player', 'time atual'];
+      const headerRow = rows[0].map(c => (c || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim());
+      const hasHeader = headerRow.some(h => invalidNames.includes(h) || h.includes('sexo') || h.includes('gener'));
+
+      let idxName = 0, idxTeam = 1, idxLogo = 2, idxTitles = 3, idxMvps = 4, idxNat = 5, idxSexo = 6;
+
+      if (hasHeader) {
+        const foundName = headerRow.findIndex(h => h === 'jogador' || h === 'nome' || h === 'player');
+        const foundTeam = headerRow.findIndex(h => h.includes('time') || h.includes('equipe') || h === 'team');
+        const foundLogo = headerRow.findIndex(h => h.includes('logo') || h.includes('escudo'));
+        const foundTitles = headerRow.findIndex(h => h.includes('titul'));
+        const foundMvps = headerRow.findIndex(h => h.includes('mvp'));
+        const foundNat = headerRow.findIndex(h => h.includes('natural') || h.includes('pais') || h.includes('regi'));
+        const foundSexo = headerRow.findIndex(h => h.includes('sexo') || h.includes('gener') || h === 'sex' || h === 'gender');
+
+        if (foundName !== -1) idxName = foundName;
+        if (foundTeam !== -1) idxTeam = foundTeam;
+        if (foundLogo !== -1) idxLogo = foundLogo;
+        if (foundTitles !== -1) idxTitles = foundTitles;
+        if (foundMvps !== -1) idxMvps = foundMvps;
+        if (foundNat !== -1) idxNat = foundNat;
+        if (foundSexo !== -1) idxSexo = foundSexo;
+      }
+
+      const dataRows = hasHeader ? rows.slice(1) : rows;
+
+      return dataRows.map(r => {
+        let rawSexo = (r[idxSexo] || '').trim().toUpperCase();
+        if (!rawSexo) {
+          const fallbackSexo = r.slice(3).find(v => {
+            const up = (v || '').trim().toUpperCase();
+            return up === 'M' || up === 'F' || up === 'MASCULINO' || up === 'FEMININO';
+          });
+          if (fallbackSexo) rawSexo = fallbackSexo.trim().toUpperCase();
+        }
+        const normalizedSexo = (rawSexo === 'M' || rawSexo === 'MASCULINO')
+          ? 'M'
+          : ((rawSexo === 'F' || rawSexo === 'FEMININO') ? 'F' : '');
+
+        return {
+          name: r[idxName] || '',
+          team: r[idxTeam] || '',
+          logo: r[idxLogo] || '',
+          titles: parseInt(r[idxTitles] || '0', 10) || 0,
+          mvps: parseInt(r[idxMvps] || '0', 10) || 0,
+          naturalidade: (r[idxNat] || '').toUpperCase(),
+          sexo: normalizedSexo
+        };
+      }).filter(j => {
+        if (!j.name) return false;
+        const norm = j.name.toLowerCase().trim();
+        return !invalidNames.includes(norm);
+      });
+    }
+
+    async function init(isManual = false) {
+      const label = document.getElementById('last-updated');
+      label.textContent = isManual ? "A atualizar..." : "Conectando ao Google Sheets...";
+
+      await loadCloudState();
+      dataTimes = await fetchCsvData(CSV_URL_TIMES, parseTimesCsv);
+      dataHistorico = await fetchCsvData(CSV_URL_HISTORICO, parseHistoricoCsv);
+      dataJogadores = await fetchCsvData(CSV_URL_JOGADORES, parseJogadoresCsv);
+      dataListaTimes = await fetchCsvData(CSV_URL_LISTA_TIMES, parseListaTimesCsv);
+      dataHistCampeoes = await fetchCsvData(CSV_URL_HIST_CAMPEOES, parseHistoryEntityCsv);
+      dataHistMvps = await fetchCsvData(CSV_URL_HIST_MVPS, parseHistoryEntityCsv);
+      dataListaCamps = await fetchCsvData(CSV_URL_LISTA_CAMPS, parseListaCampsCsv);
+      dataTransferenciasRaw = await fetchCsvData(CSV_URL_TRANSFERENCIAS, parseTransferenciasCsv);
+
+      label.textContent = `Última sincronização: ${new Date().toLocaleTimeString('pt-BR')}`;
+
+      const lastComp = localStorage.getItem('gcr6_last_comp') || '';
+      const lastPhase = localStorage.getItem('gcr6_last_phase') || '';
+      const lastRound = localStorage.getItem('gcr6_last_round') || '';
+      if (lastComp && document.getElementById('text-match-comp')) {
+        document.getElementById('text-match-comp').value = lastComp;
+      }
+      if (lastPhase && document.getElementById('text-match-phase')) {
+        document.getElementById('text-match-phase').value = lastPhase;
+      }
+      if (lastRound && document.getElementById('text-match-round')) {
+        document.getElementById('text-match-round').value = lastRound;
+      }
+
+      updateAvailableRegions();
+      setupComposicoesFilters();
+      updateTransferDatalistsAndFilters();
+      syncStarConfigUI();
+      renderAllSections();
+      setupCompetitionOptions();
+      setupConfrontoOptions();
+      setupEstatisticaOptions();
+      updateMvpPlayerDropdown();
+      updateRegisteredMapsDatalist();
     }
 
     init();
