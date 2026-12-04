@@ -4937,8 +4937,6 @@
           round: (m.round || '').trim(),
           competition: m.competition || ''
         });
-
-        const oppName = isT1 ? (m.team2 || '') : (m.team1 || '');
         const oppInfo = getTeamInfoByName(oppName);
         const oppNorm = oppName.toLowerCase().trim();
         const oppTagNorm = (oppInfo && oppInfo.tag && oppInfo.tag !== '-' ? oppInfo.tag : '').toLowerCase().trim();
