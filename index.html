@@ -4857,11 +4857,17 @@
     }
 
     function toggleStatsMapSelection(sideNum, mapName) {
-      if (sideNum === 1) {
-        selectedStatsMapSide1 = selectedStatsMapSide1 === mapName ? '' : mapName;
-      } else {
-        selectedStatsMapSide2 = selectedStatsMapSide2 === mapName ? '' : mapName;
-      }
+      const normTarget = normalizePlayerPointKey(mapName);
+      const name1 = selectedStatsTeam1 || (dataListaTimes[0] ? dataListaTimes[0].name : '');
+      const name2 = selectedStatsTeam2 || (dataListaTimes[1] ? dataListaTimes[1].name : '');
+      const team1 = getTeamInfoByName(name1) || { name: name1 || 'Time 1', logo: '', tag: '-', region: '-', titles: 0, starPlayer: '' };
+      const team2 = getTeamInfoByName(name2) || { name: name2 || 'Time 2', logo: '', tag: '-', region: '-', titles: 0, starPlayer: '' };
+      const isAllSelected = selectedStatsCompKeys.has('ALL');
+      const filteredMatches = isAllSelected ? registeredConfrontos : registeredConfrontos.filter(m => { const { comp, phase } = getMatchCompAndPhase(m); return selectedStatsCompKeys.has(`${comp}::${phase}`); });
+      const map1 = computeTeamDetailedStats(team1, filteredMatches).maps.find(mp => normalizePlayerPointKey(mp.location) === normTarget);
+      const map2 = computeTeamDetailedStats(team2, filteredMatches).maps.find(mp => normalizePlayerPointKey(mp.location) === normTarget);
+      const hasBoth = Boolean(map1 && map2);
+      if (hasBoth) { const alreadyBoth = selectedStatsMapSide1 === map1.location && selectedStatsMapSide2 === map2.location; selectedStatsMapSide1 = alreadyBoth ? '' : map1.location; selectedStatsMapSide2 = alreadyBoth ? '' : map2.location; } else if (sideNum === 1) { selectedStatsMapSide1 = selectedStatsMapSide1 === mapName ? '' : mapName; } else { selectedStatsMapSide2 = selectedStatsMapSide2 === mapName ? '' : mapName; }
       renderEstatistica();
     }
 
