@@ -5095,6 +5095,30 @@
       const stats1 = computeTeamDetailedStats(team1, filteredMatches);
       const stats2 = computeTeamDetailedStats(team2, filteredMatches);
 
+      const bestTeamLogoByMap = {};
+      const allMapKeys = new Set([
+        ...stats1.maps.map(m => normalizePlayerPointKey(m.location)),
+        ...stats2.maps.map(m => normalizePlayerPointKey(m.location))
+      ]);
+      allMapKeys.forEach(mapKey => {
+        const m1 = stats1.maps.find(m => normalizePlayerPointKey(m.location) === mapKey);
+        const m2 = stats2.maps.find(m => normalizePlayerPointKey(m.location) === mapKey);
+        if (m1 && !m2) {
+          bestTeamLogoByMap[mapKey] = { logo: team1.logo, name: team1.name };
+        } else if (m2 && !m1) {
+          bestTeamLogoByMap[mapKey] = { logo: team2.logo, name: team2.name };
+        } else if (m1 && m2) {
+          let winner = null;
+          if (m1.winPct !== m2.winPct) winner = m1.winPct > m2.winPct ? team1 : team2;
+          else if (m1.scoreRatio !== m2.scoreRatio) winner = m1.scoreRatio > m2.scoreRatio ? team1 : team2;
+          else if (m1.wins !== m2.wins) winner = m1.wins > m2.wins ? team1 : team2;
+          else if (m1.losses !== m2.losses) winner = m1.losses < m2.losses ? team1 : team2;
+          if (winner) {
+            bestTeamLogoByMap[mapKey] = { logo: winner.logo, name: winner.name };
+          }
+        }
+      });
+
       function buildTeamStatsSideHtml(team, stats, isLeft) {
         const sideNum = isLeft ? 1 : 2;
         const selectedMapName = isLeft ? selectedStatsMapSide1 : selectedStatsMapSide2;
@@ -5134,11 +5158,17 @@
                 : 'bg-[#161b22] border-dark hover:border-gray-600';
               const safeLoc = mp.location.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
+              const bestInfo = bestTeamLogoByMap[normalizePlayerPointKey(mp.location)];
+              const bestLogoHtml = bestInfo && bestInfo.logo
+                ? `<span class="inline-flex items-center shrink-0" title="Melhor estatística: ${bestInfo.name.replace(/"/g, '&quot;')}">${createLogoHtml(bestInfo.logo, "w-4 h-4")}</span>`
+                : '';
+
               return `
                 <div onclick="toggleStatsMapSelection(${sideNum}, '${safeLoc}')" title="Clique para destacar ou remover destaque de ${mp.location.replace(/"/g, '&quot;')}" class="${selectedClasses} border px-2 py-1 rounded-md flex items-center justify-between gap-2 text-sm cursor-pointer transition select-none">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="w-4 text-center shrink-0">${rankBadge}</span>
                     <span class="font-bold text-white truncate">${mp.location}</span>
+                    ${bestLogoHtml}
                   </div>
                   <div class="flex items-center gap-2 shrink-0 font-mono text-xs">
                     <span class="text-emerald-400 font-extrabold" title="Vitórias no mapa">${mp.wins}V (${mp.winPct}%)</span>
