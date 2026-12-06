@@ -1001,7 +1001,7 @@
     }
 
     function scheduleCloudSave(dataset) {
-      if (!cloudSyncReady || !isCloudSyncConfigured()) return;
+      if (!isCloudSyncConfigured()) return;
       clearTimeout(cloudSaveTimers[dataset]);
       cloudSaveTimers[dataset] = setTimeout(async () => {
         try {
@@ -1009,6 +1009,7 @@
             ? { dataset: 'ranking', playerPoints: playerPointsStore, starConfig }
             : { dataset: 'matches', matches: registeredConfrontos };
           await postCloudPayload(payload);
+          cloudSyncReady = true;
           setCloudSyncStatus('Dados salvos no Google Sheets • ' + new Date().toLocaleTimeString('pt-BR'));
         } catch (error) {
           console.error('Erro ao sincronizar com Google Sheets:', error);
@@ -1035,7 +1036,7 @@
           localStorage.setItem(STORAGE_KEY_PLAYER_POINTS, JSON.stringify(playerPointsStore));
           localStorage.setItem(STORAGE_KEY_STAR_CONFIG, JSON.stringify(starConfig));
         }
-        if (Array.isArray(matchesData)) {
+        if (Array.isArray(matchesData) && (matchesData.length > 0 || registeredConfrontos.length === 0)) {
           registeredConfrontos = matchesData;
           localStorage.setItem('gcr6_match_history', JSON.stringify(registeredConfrontos));
         }
@@ -1045,7 +1046,7 @@
         if (!rankingData && (Object.keys(playerPointsStore || {}).length || JSON.stringify(starConfig) !== JSON.stringify(DEFAULT_STAR_CONFIG))) {
           scheduleCloudSave('ranking');
         }
-        if (!Array.isArray(matchesData) && registeredConfrontos.length) {
+        if ((!Array.isArray(matchesData) || matchesData.length === 0) && registeredConfrontos.length) {
           scheduleCloudSave('matches');
         }
         setCloudSyncStatus('Google Sheets conectado • ' + new Date().toLocaleTimeString('pt-BR'), false);
@@ -5957,7 +5958,6 @@
             maps: mapsData
           };
         }
-        alert(`✅ Confronto atualizado com sucesso!`);
       } else {
         const matchObj = {
           id: Date.now() + Math.random(),
@@ -5980,7 +5980,16 @@
           date: new Date().toLocaleDateString('pt-BR')
         };
         registeredConfrontos.unshift(matchObj);
-        alert(`✅ Confronto registrado com sucesso!`);
+      }
+
+      const wasEditing = !!editingMatchId;
+
+      if (!selectedTableCompKeys.has('ALL')) {
+        if (selectedTableCompKeys.size === 0) {
+          selectedTableCompKeys = new Set(['ALL']);
+        } else {
+          selectedTableCompKeys.add(`${comp}::${phase || 'Fase Geral'}`);
+        }
       }
 
       localStorage.setItem('gcr6_match_history', JSON.stringify(registeredConfrontos));
@@ -5991,6 +6000,8 @@
       renderConfronto();
       renderEstatistica();
       updateRegisteredMapsDatalist();
+
+      alert(wasEditing ? `✅ Confronto atualizado com sucesso!` : `✅ Confronto registrado com sucesso!`);
     }
 
     function editMatchFromHistory(id) {
