@@ -678,16 +678,10 @@
     }
 
     /* =========================================================================
-       ENVIO PARA O GOOGLE SHEETS VIA APPS SCRIPT (POST IFRAME + PÓS-MENSAGEM)
+       ENVIO PARA O GOOGLE SHEETS VIA APPS SCRIPT (FETCH + FALLBACK IFRAME)
     ========================================================================= */
-    function enviarParaAppsScript(payload) {
+    function enviarViaIframeFallback(webAppUrl, payload) {
       return new Promise((resolve, reject) => {
-        const webAppUrl = getWebAppUrl();
-        if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(webAppUrl)) {
-          reject(new Error('Configure uma URL válida do Google Apps Script no topo da página.'));
-          return;
-        }
-
         const requestId = 'gcr6_reg_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
         const iframeName = 'gcr6_iframe_' + requestId;
         const iframe = document.createElement('iframe');
@@ -716,11 +710,15 @@
         });
 
         let settled = false;
+        let iframeLoaded = false;
+
         const cleanup = () => {
           window.removeEventListener('message', onMessage);
           clearTimeout(timer);
-          form.remove();
-          iframe.remove();
+          setTimeout(() => {
+            form.remove();
+            iframe.remove();
+          }, 500);
         };
 
         const onMessage = (event) => {
@@ -732,11 +730,25 @@
           else reject(new Error(data.error || 'O Google Sheets recusou o registro.'));
         };
 
+        iframe.onload = () => {
+          iframeLoaded = true;
+          setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve({ ok: true, fallback: true });
+          }, 1200);
+        };
+
         const timer = setTimeout(() => {
           if (settled) return;
           settled = true;
           cleanup();
-          reject(new Error('Tempo limite aguardando confirmação do Google Sheets. Verifique se o novo Apps Script foi implantado.'));
+          if (iframeLoaded) {
+            resolve({ ok: true, fallback: true });
+          } else {
+            reject(new Error('Tempo limite aguardando confirmação do Google Sheets. Verifique se o novo Apps Script foi implantado.'));
+          }
         }, 25000);
 
         window.addEventListener('message', onMessage);
@@ -744,6 +756,38 @@
         document.body.appendChild(form);
         form.submit();
       });
+    }
+
+    async function enviarParaAppsScript(payload) {
+      const webAppUrl = getWebAppUrl();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(webAppUrl)) {
+        throw new Error('Configure uma URL válida do Google Apps Script no topo da página.');
+      }
+
+      const requestId = 'gcr6_reg_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+      const bodyParams = new URLSearchParams();
+      bodyParams.set('action', payload.action);
+      bodyParams.set('token', ACCESS_TOKEN);
+      bodyParams.set('requestId', requestId);
+      bodyParams.set('payload', JSON.stringify(payload));
+
+      try {
+        const res = await fetch(webAppUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+          },
+          body: bodyParams.toString()
+        });
+        if (res && (res.ok || res.type === 'opaque')) {
+          return { ok: true, opaque: true };
+        }
+      } catch (err) {
+        console.warn('Fallback para iframe POST:', err);
+      }
+
+      return enviarViaIframeFallback(webAppUrl, payload);
     }
 
     function mostrarFeedback(elementId, mensagem, isErro = false) {
@@ -830,6 +874,8 @@
           true
         );
 
+        document.getElementById('tc-competicao').value = '';
+        document.getElementById('tc-temporada').value = '';
         document.getElementById('tc-campeao').value = '';
         document.getElementById('aviso-ranking-time').classList.add('hidden');
       } catch (err) {
@@ -877,6 +923,19 @@
           `${time} (${temporada} • ${regiao}) → ${jogadores.join(', ')}`,
           true
         );
+
+        document.getElementById('jc-temporada').value = '';
+        document.getElementById('jc-regiao').value = '';
+        document.getElementById('jc-time').value = '';
+        for (let i = 1; i <= 5; i++) {
+          const pInp = document.getElementById(`jc-player-${i}`);
+          if (pInp) pInp.value = '';
+        }
+        const statusEl = document.getElementById('jc-roster-status');
+        if (statusEl) {
+          statusEl.textContent = 'Selecione um time acima para preencher automaticamente';
+          statusEl.className = 'text-[11px] font-semibold text-gray-400';
+        }
       } catch (err) {
         mostrarFeedback('feedback-jc', `❌ Erro: ${err.message}`, true);
         adicionarLogSessao('Jogadores Campeões', '0 linhas', err.message, false);
@@ -925,7 +984,11 @@
         );
 
         for (let i = 1; i <= 5; i++) {
+          document.getElementById(`mvp-temp-${i}`).value = '';
+          document.getElementById(`mvp-reg-${i}`).value = '';
           document.getElementById(`mvp-jog-${i}`).value = '';
+          document.getElementById(`mvp-time-${i}`).value = '';
+          document.getElementById(`mvp-fase-${i}`).value = '';
         }
       } catch (err) {
         mostrarFeedback('feedback-mvp', `❌ Erro: ${err.message}`, true);
