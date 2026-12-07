@@ -341,7 +341,7 @@
     const CSV_URL_COMPOSICOES = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1Jhme0h-7ZEeSgPyb3jD6ZowZQOQmDr1LxVP8CP5T64v9XFIZFtAASAy5o7UhmK9NBYedr6PQyn9L/pub?gid=1601155160&single=true&output=csv';
     const CSV_URL_LISTA_TIMES = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1Jhme0h-7ZEeSgPyb3jD6ZowZQOQmDr1LxVP8CP5T64v9XFIZFtAASAy5o7UhmK9NBYedr6PQyn9L/pub?gid=913455731&single=true&output=csv';
 
-    const DEFAULT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxRL2lmiGxc0RWE4FLhGH2be0VZdu3VrMQeOPnHqqFja_DjJ9y-BypPVO3jlK9VN2I/exec';
+    const DEFAULT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxOQmTfkASBGjsVEO0AXGKaDbMvuAoaRHZWXzUCYR2lybkNCQFXeSCN4NyDFKfCeo7Y4g/exec';
     const ACCESS_TOKEN = 'GCR6_R6_SYNC_2026_9f2c7a61b8d44e31';
 
     let rankingTimesList = [];
@@ -352,7 +352,11 @@
     let sessionLogs = [];
 
     function getWebAppUrl() {
-      return (localStorage.getItem('gcr6_registro_webapp_url') || DEFAULT_WEB_APP_URL).trim();
+      const saved = (localStorage.getItem('gcr6_registro_webapp_url') || '').trim();
+      if (!saved || saved.includes('AKfycbxRL2lmiGxc0RWE4FLhGH2be0VZdu3VrMQeOPnHqqFja_DjJ9y-BypPVO3jlK9VN2I')) {
+        return DEFAULT_WEB_APP_URL;
+      }
+      return saved;
     }
 
     function salvarUrlWebApp(showAlert = false) {
