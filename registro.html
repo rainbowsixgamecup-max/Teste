@@ -69,7 +69,7 @@
         👑 Jogadores Campeões (5 Linhas)
       </button>
       <button type="button" id="tab-btn-mvp" onclick="alternarSecao('mvp')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition text-gray-400 hover:text-white">
-        ⭐ Jogador MVP (5 Linhas)
+        ⭐ Jogador MVP (1 Linha)
       </button>
     </div>
 
@@ -251,30 +251,25 @@
     </section>
 
     <!-- =======================================================================
-         3. REGISTRO DE JOGADOR MVP (5 NOVAS LINHAS POR REGISTRO)
+         3. REGISTRO DE JOGADOR MVP (1 NOVA LINHA POR REGISTRO)
     ======================================================================== -->
     <section id="card-registro-mvp" class="bg-dark-card border-2 border-purple-500/40 rounded-xl p-4 md:p-5 shadow-xl space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-dark pb-3">
         <div>
           <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
-            <span>⭐</span> Registrar Jogadores MVP (5 Linhas)
+            <span>⭐</span> Registrar Jogador MVP
           </h2>
           <p class="text-xs text-gray-400">
-            Grava na aba <strong class="text-purple-300">Jogadores MVP</strong> (Colunas: <em>Temporada, Região, Jogador, Time, Fase</em>) registrando <strong class="text-white">5 novas linhas</strong> (um jogador em cada linha).
+            Grava na aba <strong class="text-purple-300">Jogadores MVP</strong> (Colunas: <em>Temporada, Região, Jogador, Time, Fase</em>) registrando <strong class="text-white">1 nova linha</strong> por envio.
           </p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="replicarCamposMvp()" class="px-2.5 py-1 bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-[11px] font-bold rounded-lg transition" title="Copiar Temporada, Região, Time e Fase da Linha 1 para as demais linhas">
-            📋 Repetir Temp./Região/Fase
-          </button>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30">
-            5 linhas por registro
-          </span>
-        </div>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 shrink-0">
+          1 linha por registro
+        </span>
       </div>
 
       <form onsubmit="enviarJogadoresMvp(event)" class="space-y-3">
-        <div id="mvp-rows-wrapper" class="space-y-2.5"></div>
+        <div id="mvp-rows-wrapper"></div>
 
         <div class="flex justify-end pt-1">
           <button
@@ -282,7 +277,7 @@
             id="btn-submit-mvp"
             class="px-5 py-2 bg-purple-600 hover:bg-purple-500 text-white font-black text-xs rounded-lg shadow transition flex items-center gap-1.5"
           >
-            <span>⭐</span> Registrar 5 Linhas de MVP
+            <span>⭐</span> Registrar MVP
           </button>
         </div>
       </form>
@@ -611,43 +606,39 @@
     }
 
     /* =========================================================================
-       CONSTRUÇÃO DAS 5 LINHAS DO FORMULÁRIO DE JOGADOR MVP
+       CONSTRUÇÃO DA LINHA ÚNICA DO FORMULÁRIO DE JOGADOR MVP
     ========================================================================= */
     function inicializarLinhasMvp() {
       const wrapper = document.getElementById('mvp-rows-wrapper');
       if (!wrapper) return;
 
-      let html = '';
-      for (let i = 1; i <= 5; i++) {
-        html += `
-          <div class="bg-[#1f242d]/70 border border-dark rounded-xl p-2.5 grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
-            <div class="md:col-span-2">
-              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Linha ${i} — Temporada</label>
-              <input type="text" id="mvp-temp-${i}" list="datalist-temporadas" required placeholder="Temporada" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
-            </div>
-            <div class="md:col-span-2">
-              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Região</label>
-              <input type="text" id="mvp-reg-${i}" list="datalist-regioes" required placeholder="Região" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-[10px] font-bold text-purple-300 mb-0.5">Jogador (Coluna Jogador)</label>
-              <input type="text" id="mvp-jog-${i}" list="datalist-jogadores" oninput="autoPreencherTimeDoJogadorMvp(${i})" required placeholder="Nome do Jogador" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Time (Coluna Time)</label>
-              <input type="text" id="mvp-time-${i}" list="datalist-times" required placeholder="Time do Jogador" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
-            </div>
-            <div class="md:col-span-2">
-              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Fase (Coluna Fase)</label>
-              <input type="text" id="mvp-fase-${i}" list="datalist-fases" required placeholder="Fase" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
-            </div>
+      wrapper.innerHTML = `
+        <div class="bg-[#1f242d]/70 border border-dark rounded-xl p-3 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+          <div class="md:col-span-2">
+            <label for="mvp-temp-1" class="block text-xs font-bold text-gray-300 mb-1">Temporada</label>
+            <input type="text" id="mvp-temp-1" list="datalist-temporadas" required placeholder="Temporada" class="w-full bg-[#161b22] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
           </div>
-        `;
-      }
-      wrapper.innerHTML = html;
+          <div class="md:col-span-2">
+            <label for="mvp-reg-1" class="block text-xs font-bold text-gray-300 mb-1">Região</label>
+            <input type="text" id="mvp-reg-1" list="datalist-regioes" required placeholder="Região" class="w-full bg-[#161b22] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+          </div>
+          <div class="md:col-span-3">
+            <label for="mvp-jog-1" class="block text-xs font-bold text-purple-300 mb-1">Jogador (Coluna Jogador)</label>
+            <input type="text" id="mvp-jog-1" list="datalist-jogadores" oninput="autoPreencherTimeDoJogadorMvp(1)" required placeholder="Nome do Jogador" class="w-full bg-[#161b22] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+          </div>
+          <div class="md:col-span-3">
+            <label for="mvp-time-1" class="block text-xs font-bold text-gray-300 mb-1">Time (Coluna Time)</label>
+            <input type="text" id="mvp-time-1" list="datalist-times" required placeholder="Time do Jogador" class="w-full bg-[#161b22] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+          </div>
+          <div class="md:col-span-2">
+            <label for="mvp-fase-1" class="block text-xs font-bold text-gray-300 mb-1">Fase (Coluna Fase)</label>
+            <input type="text" id="mvp-fase-1" list="datalist-fases" required placeholder="Fase" class="w-full bg-[#161b22] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+          </div>
+        </div>
+      `;
     }
 
-    function autoPreencherTimeDoJogadorMvp(rowIndex) {
+    function autoPreencherTimeDoJogadorMvp(rowIndex = 1) {
       const jogVal = (document.getElementById(`mvp-jog-${rowIndex}`)?.value || '').trim();
       const timeInp = document.getElementById(`mvp-time-${rowIndex}`);
       const regInp = document.getElementById(`mvp-reg-${rowIndex}`);
@@ -660,20 +651,6 @@
           const teamMeta = listaTimesCompleta.find(t => normalizarTexto(t.name) === normalizarTexto(found.team));
           if (teamMeta && teamMeta.region) regInp.value = teamMeta.region;
         }
-      }
-    }
-
-    function replicarCamposMvp() {
-      const temp1 = document.getElementById('mvp-temp-1')?.value || '';
-      const reg1 = document.getElementById('mvp-reg-1')?.value || '';
-      const time1 = document.getElementById('mvp-time-1')?.value || '';
-      const fase1 = document.getElementById('mvp-fase-1')?.value || '';
-
-      for (let i = 2; i <= 5; i++) {
-        if (temp1) document.getElementById(`mvp-temp-${i}`).value = temp1;
-        if (reg1) document.getElementById(`mvp-reg-${i}`).value = reg1;
-        if (time1 && !document.getElementById(`mvp-time-${i}`).value) document.getElementById(`mvp-time-${i}`).value = time1;
-        if (fase1) document.getElementById(`mvp-fase-${i}`).value = fase1;
       }
     }
 
@@ -948,54 +925,53 @@
     async function enviarJogadoresMvp(event) {
       event.preventDefault();
       const btn = document.getElementById('btn-submit-mvp');
-      const registros = [];
 
-      for (let i = 1; i <= 5; i++) {
-        const temporada = (document.getElementById(`mvp-temp-${i}`)?.value || '').trim();
-        const regiao = (document.getElementById(`mvp-reg-${i}`)?.value || '').trim().toUpperCase();
-        const jogador = (document.getElementById(`mvp-jog-${i}`)?.value || '').trim();
-        const time = (document.getElementById(`mvp-time-${i}`)?.value || '').trim();
-        const fase = (document.getElementById(`mvp-fase-${i}`)?.value || '').trim();
+      const temporada = (document.getElementById('mvp-temp-1')?.value || '').trim();
+      const regiao = (document.getElementById('mvp-reg-1')?.value || '').trim().toUpperCase();
+      const jogador = (document.getElementById('mvp-jog-1')?.value || '').trim();
+      const time = (document.getElementById('mvp-time-1')?.value || '').trim();
+      const fase = (document.getElementById('mvp-fase-1')?.value || '').trim();
 
-        if (!temporada || !regiao || !jogador || !time || !fase) {
-          mostrarFeedback('feedback-mvp', `⚠️ Preencha todos os campos da Linha ${i} (Temporada, Região, Jogador, Time e Fase) para registrar as 5 linhas.`, true);
-          return;
-        }
-
-        registros.push({ temporada, regiao, jogador, time, fase });
+      if (!temporada || !regiao || !jogador || !time || !fase) {
+        mostrarFeedback('feedback-mvp', '⚠️ Preencha todos os campos (Temporada, Região, Jogador, Time e Fase) para registrar o MVP.', true);
+        return;
       }
 
+      const registros = [{ temporada, regiao, jogador, time, fase }];
+
       btn.disabled = true;
-      btn.textContent = 'Gravando 5 linhas...';
+      btn.textContent = 'Gravando...';
 
       try {
         await enviarParaAppsScript({
           action: 'registerMvpPlayers',
+          temporada,
+          regiao,
+          jogador,
+          time,
+          fase,
           registros
         });
 
-        const resumoJogadores = registros.map(r => `${r.jogador} (${r.time} - ${r.fase})`).join(' | ');
-        mostrarFeedback('feedback-mvp', `✅ 5 novas linhas registradas com sucesso na aba "Jogadores MVP"!`, false);
+        mostrarFeedback('feedback-mvp', `✅ MVP "${jogador}" (${time} • ${temporada} - ${fase}) registrado com sucesso na aba "Jogadores MVP"!`, false);
         adicionarLogSessao(
           'Jogadores MVP',
-          '5 linhas',
-          resumoJogadores,
+          '1 linha',
+          `${jogador} (${time} • ${temporada} • ${regiao} • ${fase})`,
           true
         );
 
-        for (let i = 1; i <= 5; i++) {
-          document.getElementById(`mvp-temp-${i}`).value = '';
-          document.getElementById(`mvp-reg-${i}`).value = '';
-          document.getElementById(`mvp-jog-${i}`).value = '';
-          document.getElementById(`mvp-time-${i}`).value = '';
-          document.getElementById(`mvp-fase-${i}`).value = '';
-        }
+        document.getElementById('mvp-temp-1').value = '';
+        document.getElementById('mvp-reg-1').value = '';
+        document.getElementById('mvp-jog-1').value = '';
+        document.getElementById('mvp-time-1').value = '';
+        document.getElementById('mvp-fase-1').value = '';
       } catch (err) {
         mostrarFeedback('feedback-mvp', `❌ Erro: ${err.message}`, true);
         adicionarLogSessao('Jogadores MVP', '0 linhas', err.message, false);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>⭐</span> Registrar 5 Linhas de MVP';
+        btn.innerHTML = '<span>⭐</span> Registrar MVP';
       }
     }
 
