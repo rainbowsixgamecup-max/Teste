@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Campeões e MVPs — Game Cup Rainbow Six Siege</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0d1117; color: #c9d1d9; font-family: system-ui, -apple-system, sans-serif; }
+    .bg-dark-card { background-color: #161b22; }
+    .border-dark { border-color: #30363d; }
+    .bg-dark-hover:hover { background-color: #21262d; }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 8px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #161b22; border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+    .logo-transparent {
+      filter: drop-shadow(0px 0px 2px rgba(255, 255, 255, 0.8));
+    }
+  </style>
+</head>
+<body class="p-3 md:p-5 w-full min-h-screen">
+
+  <div class="w-full max-w-7xl mx-auto space-y-5">
+
+    <!-- Cabeçalho Principal -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-dark">
+      <div>
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2">
+          <span>🏆</span> Registro de Campeões &amp; MVPs — Game Cup R6
+        </h1>
+        <div class="flex flex-wrap items-center gap-2 mt-1">
+          <p class="text-xs text-gray-400" id="status-sheets">Carregando dados das planilhas...</p>
+          <button type="button" onclick="carregarDadosPlanilhas(true)" class="px-2.5 py-1 text-xs font-bold text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 rounded transition flex items-center gap-1">
+            <span>🔄</span> Atualizar Planilhas
+          </button>
+        </div>
+      </div>
+
+      <!-- Configuração URL do Apps Script -->
+      <div class="bg-dark-card border border-dark rounded-xl p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <div class="min-w-0">
+          <label for="input-webapp-url" class="block text-[10px] font-bold uppercase text-emerald-400">URL do Web App (Apps Script)</label>
+          <input
+            type="text"
+            id="input-webapp-url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            onchange="salvarUrlWebApp()"
+            class="w-full sm:w-80 bg-[#21262d] border border-dark rounded-lg px-2.5 py-1 text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+          >
+        </div>
+        <button type="button" onclick="salvarUrlWebApp(true)" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-lg transition shrink-0">
+          💾 Salvar URL
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegação Rápida entre os 3 Formulários -->
+    <div class="flex flex-wrap items-center bg-dark-card border border-dark rounded-xl p-1.5 gap-1.5">
+      <button type="button" id="tab-btn-todos" onclick="alternarSecao('todos')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition text-white bg-blue-600 shadow">
+        📋 Todos os Registros
+      </button>
+      <button type="button" id="tab-btn-times" onclick="alternarSecao('times')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition text-gray-400 hover:text-white">
+        🛡️ Times Campeões
+      </button>
+      <button type="button" id="tab-btn-jogadores" onclick="alternarSecao('jogadores')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition text-gray-400 hover:text-white">
+        👑 Jogadores Campeões (5 Linhas)
+      </button>
+      <button type="button" id="tab-btn-mvp" onclick="alternarSecao('mvp')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg transition text-gray-400 hover:text-white">
+        ⭐ Jogador MVP (5 Linhas)
+      </button>
+    </div>
+
+    <!-- =======================================================================
+         1. REGISTRO DE TIMES CAMPEÕES (Histórico de Competições + Ranking Times)
+    ======================================================================== -->
+    <section id="card-registro-times" class="bg-dark-card border-2 border-yellow-500/40 rounded-xl p-4 md:p-5 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-dark pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <span>🛡️</span> Registrar Time Campeão
+          </h2>
+          <p class="text-xs text-gray-400">
+            Grava na aba <strong class="text-yellow-300">Histórico de Competições</strong> (Colunas: <em>Competição, Temporada, Campeão</em>) e verifica automaticamente se o time já existe na coluna <em>Time</em> de <strong class="text-blue-300">Ranking Times</strong>.
+          </p>
+        </div>
+        <span id="badge-ranking-count" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 border border-blue-500/30 shrink-0">
+          0 times no Ranking
+        </span>
+      </div>
+
+      <form onsubmit="enviarTimeCampeao(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-4">
+          <label for="tc-competicao" class="block text-xs font-bold text-gray-300 mb-1">Competição (Coluna Competição)</label>
+          <input
+            type="text"
+            id="tc-competicao"
+            list="datalist-competicoes"
+            required
+            placeholder="Ex: Six Major, Liga Brasileira, Champions..."
+            class="w-full bg-[#21262d] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-yellow-500"
+          >
+        </div>
+
+        <div class="md:col-span-3">
+          <label for="tc-temporada" class="block text-xs font-bold text-gray-300 mb-1">Temporada (Coluna Temporada)</label>
+          <input
+            type="text"
+            id="tc-temporada"
+            list="datalist-temporadas"
+            required
+            placeholder="Ex: 2026, T1, S2..."
+            class="w-full bg-[#21262d] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-yellow-500"
+          >
+        </div>
+
+        <div class="md:col-span-3">
+          <label for="tc-campeao" class="block text-xs font-bold text-yellow-400 mb-1">Time Campeão (Coluna Campeão)</label>
+          <input
+            type="text"
+            id="tc-campeao"
+            list="datalist-times"
+            oninput="verificarTimeNoRanking()"
+            required
+            placeholder="Nome do Time Campeão..."
+            class="w-full bg-[#21262d] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-yellow-500"
+          >
+        </div>
+
+        <div class="md:col-span-2">
+          <button
+            type="submit"
+            id="btn-submit-tc"
+            class="w-full px-4 py-2 bg-yellow-600 hover:bg-yellow-500 text-black font-black text-xs rounded-lg shadow transition flex items-center justify-center gap-1.5"
+          >
+            <span>🏆</span> Registrar
+          </button>
+        </div>
+      </form>
+
+      <!-- Aviso em tempo real sobre Ranking Times -->
+      <div id="aviso-ranking-time" class="hidden text-xs font-bold px-3 py-2 rounded-lg"></div>
+      <div id="feedback-tc" class="hidden text-xs font-bold px-3 py-2 rounded-lg"></div>
+    </section>
+
+    <!-- =======================================================================
+         2. REGISTRO DE JOGADORES CAMPEÕES (5 NOVAS LINHAS AUTOMATICAMENTE)
+    ======================================================================== -->
+    <section id="card-registro-jogadores" class="bg-dark-card border-2 border-emerald-500/40 rounded-xl p-4 md:p-5 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-dark pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <span>👑</span> Registrar Jogadores Campeões (5 Linhas)
+          </h2>
+          <p class="text-xs text-gray-400">
+            Grava na aba <strong class="text-emerald-300">Jogadores Campeões</strong> (Colunas: <em>Temporada, Região, Jogador, Time</em>) registrando <strong class="text-white">5 novas linhas</strong> — uma para cada jogador da composição atual do time.
+          </p>
+        </div>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+          5 linhas por registro
+        </span>
+      </div>
+
+      <form onsubmit="enviarJogadoresCampeoes(event)" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-3">
+            <label for="jc-temporada" class="block text-xs font-bold text-gray-300 mb-1">Temporada (Coluna Temporada)</label>
+            <input
+              type="text"
+              id="jc-temporada"
+              list="datalist-temporadas"
+              required
+              placeholder="Ex: 2026, T1..."
+              class="w-full bg-[#21262d] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500"
+            >
+          </div>
+
+          <div class="md:col-span-3">
+            <label for="jc-regiao" class="block text-xs font-bold text-gray-300 mb-1">Região (Coluna Região)</label>
+            <input
+              type="text"
+              id="jc-regiao"
+              list="datalist-regioes"
+              required
+              placeholder="Ex: BR, NA, EMEA, MUNDIAL..."
+              class="w-full bg-[#21262d] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500"
+            >
+          </div>
+
+          <div class="md:col-span-4">
+            <label for="jc-time" class="block text-xs font-bold text-emerald-400 mb-1">Time (Coluna Time — Carrega Composição)</label>
+            <input
+              type="text"
+              id="jc-time"
+              list="datalist-times"
+              oninput="carregarComposicaoTimeCampeao()"
+              required
+              placeholder="Selecione ou digite o Time..."
+              class="w-full bg-[#21262d] border border-dark rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500"
+            >
+          </div>
+
+          <div class="md:col-span-2">
+            <button
+              type="submit"
+              id="btn-submit-jc"
+              class="w-full px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-lg shadow transition flex items-center justify-center gap-1.5"
+            >
+              <span>👑</span> Salvar 5 Linhas
+            </button>
+          </div>
+        </div>
+
+        <!-- Prévia / Edição dos 5 Jogadores da Composição -->
+        <div class="bg-[#1f242d]/70 border border-dark rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+              <span>👥</span> Composição Atual do Time (5 Jogadores que serão registrados em 5 linhas):
+            </span>
+            <span id="jc-roster-status" class="text-[11px] font-semibold text-gray-400">Selecione um time acima para preencher automaticamente</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Linha 1 — Jogador 1</label>
+              <input type="text" id="jc-player-1" list="datalist-jogadores" required placeholder="Jogador 1" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Linha 2 — Jogador 2</label>
+              <input type="text" id="jc-player-2" list="datalist-jogadores" required placeholder="Jogador 2" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Linha 3 — Jogador 3</label>
+              <input type="text" id="jc-player-3" list="datalist-jogadores" required placeholder="Jogador 3" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Linha 4 — Jogador 4</label>
+              <input type="text" id="jc-player-4" list="datalist-jogadores" required placeholder="Jogador 4" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Linha 5 — Jogador 5</label>
+              <input type="text" id="jc-player-5" list="datalist-jogadores" required placeholder="Jogador 5" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div id="feedback-jc" class="hidden text-xs font-bold px-3 py-2 rounded-lg"></div>
+    </section>
+
+    <!-- =======================================================================
+         3. REGISTRO DE JOGADOR MVP (5 NOVAS LINHAS POR REGISTRO)
+    ======================================================================== -->
+    <section id="card-registro-mvp" class="bg-dark-card border-2 border-purple-500/40 rounded-xl p-4 md:p-5 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-dark pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <span>⭐</span> Registrar Jogadores MVP (5 Linhas)
+          </h2>
+          <p class="text-xs text-gray-400">
+            Grava na aba <strong class="text-purple-300">Jogadores MVP</strong> (Colunas: <em>Temporada, Região, Jogador, Time, Fase</em>) registrando <strong class="text-white">5 novas linhas</strong> (um jogador em cada linha).
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="replicarCamposMvp()" class="px-2.5 py-1 bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-[11px] font-bold rounded-lg transition" title="Copiar Temporada, Região, Time e Fase da Linha 1 para as demais linhas">
+            📋 Repetir Temp./Região/Fase
+          </button>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30">
+            5 linhas por registro
+          </span>
+        </div>
+      </div>
+
+      <form onsubmit="enviarJogadoresMvp(event)" class="space-y-3">
+        <div id="mvp-rows-wrapper" class="space-y-2.5"></div>
+
+        <div class="flex justify-end pt-1">
+          <button
+            type="submit"
+            id="btn-submit-mvp"
+            class="px-5 py-2 bg-purple-600 hover:bg-purple-500 text-white font-black text-xs rounded-lg shadow transition flex items-center gap-1.5"
+          >
+            <span>⭐</span> Registrar 5 Linhas de MVP
+          </button>
+        </div>
+      </form>
+
+      <div id="feedback-mvp" class="hidden text-xs font-bold px-3 py-2 rounded-lg"></div>
+    </section>
+
+    <!-- =======================================================================
+         HISTÓRICO RECENTE DA SESSÃO (CONFIRMAÇÃO VISUAL DOS ENVIOS)
+    ======================================================================== -->
+    <section class="bg-dark-card border border-dark rounded-xl p-4 shadow-xl space-y-3">
+      <div class="flex items-center justify-between border-b border-dark pb-2.5">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+          <span>📜</span> Registros Enviados nesta Sessão
+        </h3>
+        <span id="session-log-count" class="text-xs font-mono font-bold text-gray-400">0 envios</span>
+      </div>
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left whitespace-nowrap">
+          <thead class="bg-[#1f242d] text-gray-400 text-[11px] font-bold uppercase border-b border-dark">
+            <tr>
+              <th class="px-3 py-2">Hora</th>
+              <th class="px-3 py-2">Aba Destino</th>
+              <th class="px-3 py-2">Linhas Gravadas</th>
+              <th class="px-3 py-2">Detalhes</th>
+              <th class="px-3 py-2 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="session-log-body" class="divide-y divide-dark text-xs text-gray-200">
+            <tr>
+              <td colspan="5" class="p-4 text-center text-gray-500 font-semibold">Nenhum registro enviado ainda nesta sessão.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Datalists de Autocompletar -->
+  <datalist id="datalist-times"></datalist>
+  <datalist id="datalist-jogadores"></datalist>
+  <datalist id="datalist-competicoes"></datalist>
+  <datalist id="datalist-temporadas"></datalist>
+  <datalist id="datalist-regioes"></datalist>
+  <datalist id="datalist-fases"></datalist>
+
+  <script>
+    /* =========================================================================
+       URLS CSV DAS ABAS DO GOOGLE SHEETS
+    ========================================================================= */
+    const CSV_URL_RANKING_TIMES = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1Jhme0h-7ZEeSgPyb3jD6ZowZQOQmDr1LxVP8CP5T64v9XFIZFtAASAy5o7UhmK9NBYedr6PQyn9L/pub?gid=0&single=true&output=csv';
+    const CSV_URL_HIST_COMPETICOES = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1Jhme0h-7ZEeSgPyb3jD6ZowZQOQmDr1LxVP8CP5T64v9XFIZFtAASAy5o7UhmK9NBYedr6PQyn9L/pub?gid=195413319&single=true&output=csv';
+    const CSV_URL_JOGADORES_CAMP = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1Jhme0h-7ZEeSgPyb3jD6ZowZQOQmDr1LxVP8CP5T64v9XFIZFtAASAy5o7UhmK9NBYedr6PQyn9L/pub?gid=1867864365&single=true&output=csv';
+    const CSV_URL_JOGADORES_MVP = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1Jhme0h-7ZEeSgPyb3jD6ZowZQOQmDr1LxVP8CP5T64v9XFIZFtAASAy5o7UhmK9NBYedr6PQyn9L/pub?gid=177392940&single=true&output=csv';
+    const CSV_URL_COMPOSICOES = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1Jhme0h-7ZEeSgPyb3jD6ZowZQOQmDr1LxVP8CP5T64v9XFIZFtAASAy5o7UhmK9NBYedr6PQyn9L/pub?gid=1601155160&single=true&output=csv';
+    const CSV_URL_LISTA_TIMES = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT1Jhme0h-7ZEeSgPyb3jD6ZowZQOQmDr1LxVP8CP5T64v9XFIZFtAASAy5o7UhmK9NBYedr6PQyn9L/pub?gid=913455731&single=true&output=csv';
+
+    const DEFAULT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxRL2lmiGxc0RWE4FLhGH2be0VZdu3VrMQeOPnHqqFja_DjJ9y-BypPVO3jlK9VN2I/exec';
+    const ACCESS_TOKEN = 'GCR6_R6_SYNC_2026_9f2c7a61b8d44e31';
+
+    let rankingTimesList = [];
+    let listaTimesCompleta = [];
+    let jogadoresComposicaoList = [];
+    let historicoCompeticoesList = [];
+    let historicoMvpList = [];
+    let sessionLogs = [];
+
+    function getWebAppUrl() {
+      return (localStorage.getItem('gcr6_registro_webapp_url') || DEFAULT_WEB_APP_URL).trim();
+    }
+
+    function salvarUrlWebApp(showAlert = false) {
+      const input = document.getElementById('input-webapp-url');
+      if (!input) return;
+      const val = input.value.trim();
+      if (val) {
+        localStorage.setItem('gcr6_registro_webapp_url', val);
+        if (showAlert) alert('✅ URL do Google Apps Script salva com sucesso!');
+      }
+    }
+
+    function alternarSecao(secao) {
+      const botoes = ['todos', 'times', 'jogadores', 'mvp'];
+      botoes.forEach(b => {
+        const btn = document.getElementById(`tab-btn-${b}`);
+        if (!btn) return;
+        btn.className = b === secao
+          ? 'px-3.5 py-1.5 text-xs font-bold rounded-lg transition text-white bg-blue-600 shadow'
+          : 'px-3.5 py-1.5 text-xs font-bold rounded-lg transition text-gray-400 hover:text-white';
+      });
+
+      document.getElementById('card-registro-times').classList.toggle('hidden', secao !== 'todos' && secao !== 'times');
+      document.getElementById('card-registro-jogadores').classList.toggle('hidden', secao !== 'todos' && secao !== 'jogadores');
+      document.getElementById('card-registro-mvp').classList.toggle('hidden', secao !== 'todos' && secao !== 'mvp');
+    }
+
+    function parseCsvRows(text) {
+      const rows = [];
+      let curRow = [], curVal = '', inQuotes = false;
+      const cleanText = text.replace(/\r/g, '');
+      const firstLine = cleanText.split('\n')[0] || '';
+      const delimiter = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const c = cleanText[i], next = cleanText[i + 1];
+        if (inQuotes && c === '"' && next === '"') { curVal += '"'; i++; }
+        else if (c === '"') { inQuotes = !inQuotes; }
+        else if (c === delimiter && !inQuotes) { curRow.push(curVal.trim()); curVal = ''; }
+        else if (c === '\n' && !inQuotes) {
+          curRow.push(curVal.trim());
+          if (curRow.some(v => v.length > 0)) rows.push(curRow);
+          curRow = []; curVal = '';
+        } else {
+          curVal += c;
+        }
+      }
+      if (curVal.length > 0 || curRow.length > 0) {
+        curRow.push(curVal.trim());
+        if (curRow.some(v => v.length > 0)) rows.push(curRow);
+      }
+      return rows;
+    }
+
+    async function fetchCsv(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+      const text = await res.text();
+      if (text.includes('<!DOCTYPE') || text.includes('<html')) return [];
+      return parseCsvRows(text);
+    }
+
+    function normalizarTexto(str) {
+      return (str || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    }
+
+    async function carregarDadosPlanilhas(isManual = false) {
+      const statusEl = document.getElementById('status-sheets');
+      if (statusEl) statusEl.textContent = isManual ? 'Atualizando dados das planilhas...' : 'Carregando dados das planilhas...';
+
+      try {
+        const [rowsRanking, rowsHistComp, rowsCompJog, rowsListaTimes, rowsHistMvp] = await Promise.all([
+          fetchCsv(CSV_URL_RANKING_TIMES),
+          fetchCsv(CSV_URL_HIST_COMPETICOES),
+          fetchCsv(CSV_URL_COMPOSICOES),
+          fetchCsv(CSV_URL_LISTA_TIMES),
+          fetchCsv(CSV_URL_JOGADORES_MVP)
+        ]);
+
+        // 1. Ranking Times (Coluna Time = col 0)
+        const invalidTeamHeaders = ['ranking geral', 'time', 'equipe', 'clube', 'nome', 'team'];
+        rankingTimesList = rowsRanking
+          .map(r => (r[0] || '').trim())
+          .filter(name => name && !invalidTeamHeaders.includes(normalizarTexto(name)));
+
+        const badgeRank = document.getElementById('badge-ranking-count');
+        if (badgeRank) badgeRank.textContent = `${rankingTimesList.length} times no Ranking Times`;
+
+        // 2. Lista Completa de Times
+        listaTimesCompleta = rowsListaTimes
+          .map(r => ({
+            name: (r[0] || '').trim(),
+            logo: (r[1] || '').trim(),
+            tag: (r[2] || '').trim().toUpperCase(),
+            region: (r[3] || '').trim().toUpperCase()
+          }))
+          .filter(t => t.name && !invalidTeamHeaders.includes(normalizarTexto(t.name)));
+
+        // 3. Composições (Jogador = col 0, Time = col 1)
+        const invalidPlayerHeaders = ['jogador', 'nome', 'player', 'time atual'];
+        jogadoresComposicaoList = rowsCompJog
+          .map(r => ({
+            name: (r[0] || '').trim(),
+            team: (r[1] || '').trim()
+          }))
+          .filter(j => j.name && !invalidPlayerHeaders.includes(normalizarTexto(j.name)));
+
+        // 4. Histórico de Competições
+        const invalidHistHeaders = ['região', 'regiao', 'geral', 'competição', 'competicao'];
+        historicoCompeticoesList = rowsHistComp
+          .map(r => ({
+            region: (r[0] || '').trim().toUpperCase(),
+            comp: (r[1] || '').trim(),
+            season: (r[2] || '').trim(),
+            champion: (r[3] || '').trim()
+          }))
+          .filter(h => (h.comp || h.champion) && !invalidHistHeaders.includes(normalizarTexto(h.comp)));
+
+        // 5. Histórico MVP (para autocompletar fases e temporadas)
+        historicoMvpList = rowsHistMvp.slice(1).map(r => ({
+          region: (r[0] || '').trim().toUpperCase(),
+          comp: (r[1] || '').trim(),
+          season: (r[2] || '').trim(),
+          player: (r[3] || '').trim(),
+          team: (r[4] || '').trim(),
+          phase: (r[5] || '').trim()
+        }));
+
+        preencherDatalists();
+        verificarTimeNoRanking();
+
+        if (statusEl) {
+          statusEl.textContent = `Planilhas sincronizadas • ${new Date().toLocaleTimeString('pt-BR')}`;
+        }
+      } catch (err) {
+        console.error('Erro ao carregar planilhas:', err);
+        if (statusEl) statusEl.textContent = 'Erro ao ler planilhas públicas. Verifique sua conexão.';
+      }
+    }
+
+    function preencherDatalists() {
+      const allTeams = Array.from(new Set([
+        ...rankingTimesList,
+        ...listaTimesCompleta.map(t => t.name),
+        ...jogadoresComposicaoList.map(j => j.team)
+      ].filter(Boolean))).sort((a, b) => a.localeCompare(b));
+
+      const allPlayers = Array.from(new Set(
+        jogadoresComposicaoList.map(j => j.name).filter(Boolean)
+      )).sort((a, b) => a.localeCompare(b));
+
+      const allComps = Array.from(new Set(
+        historicoCompeticoesList.map(h => h.comp).filter(Boolean)
+      )).sort((a, b) => a.localeCompare(b));
+
+      const allSeasons = Array.from(new Set([
+        ...historicoCompeticoesList.map(h => h.season),
+        ...historicoMvpList.map(m => m.season)
+      ].filter(Boolean))).sort((a, b) => a.localeCompare(b));
+
+      const allRegions = Array.from(new Set([
+        'BR', 'NA', 'EMEA', 'LATAM', 'APAC', 'MUNDIAL',
+        ...listaTimesCompleta.map(t => t.region),
+        ...historicoCompeticoesList.map(h => h.region)
+      ].filter(Boolean)));
+
+      const allPhases = Array.from(new Set([
+        'Fase de Grupos', 'Quartas de Final', 'Semifinal', 'Grande Final', 'Playoffs', 'Geral',
+        ...historicoMvpList.map(m => m.phase)
+      ].filter(Boolean)));
+
+      document.getElementById('datalist-times').innerHTML = allTeams.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+      document.getElementById('datalist-jogadores').innerHTML = allPlayers.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+      document.getElementById('datalist-competicoes').innerHTML = allComps.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+      document.getElementById('datalist-temporadas').innerHTML = allSeasons.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+      document.getElementById('datalist-regioes').innerHTML = allRegions.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+      document.getElementById('datalist-fases').innerHTML = allPhases.map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+    }
+
+    /* =========================================================================
+       VERIFICAÇÃO EM TEMPO REAL DO TIME NO RANKING TIMES
+    ========================================================================= */
+    function timeExisteNoRanking(nomeTime) {
+      const norm = normalizarTexto(nomeTime);
+      if (!norm) return true;
+      return rankingTimesList.some(t => normalizarTexto(t) === norm);
+    }
+
+    function verificarTimeNoRanking() {
+      const input = document.getElementById('tc-campeao');
+      const aviso = document.getElementById('aviso-ranking-time');
+      if (!input || !aviso) return;
+
+      const val = input.value.trim();
+      if (!val) {
+        aviso.classList.add('hidden');
+        return;
+      }
+
+      const existe = timeExisteNoRanking(val);
+      aviso.classList.remove('hidden', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30', 'bg-amber-500/15', 'text-amber-300', 'border-amber-500/30');
+
+      if (existe) {
+        aviso.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border', 'border-emerald-500/30');
+        aviso.textContent = `✓ O time "${val}" já está cadastrado na coluna Time da aba Ranking Times.`;
+      } else {
+        aviso.classList.add('bg-amber-500/15', 'text-amber-300', 'border', 'border-amber-500/30');
+        aviso.textContent = `➕ O time "${val}" ainda NÃO está na aba Ranking Times — ele será inserido automaticamente na coluna Time ao registrar!`;
+      }
+    }
+
+    /* =========================================================================
+       CARREGAMENTO AUTOMÁTICO DOS 5 JOGADORES DO TIME SELECIONADO
+    ========================================================================= */
+    function carregarComposicaoTimeCampeao() {
+      const timeVal = (document.getElementById('jc-time')?.value || '').trim();
+      const statusEl = document.getElementById('jc-roster-status');
+      const regiaoInput = document.getElementById('jc-regiao');
+      if (!timeVal) return;
+
+      const normTime = normalizarTexto(timeVal);
+
+      // Tenta preencher a região automaticamente se estiver vazia
+      if (regiaoInput && !regiaoInput.value.trim()) {
+        const teamMeta = listaTimesCompleta.find(t => normalizarTexto(t.name) === normTime || normalizarTexto(t.tag) === normTime);
+        if (teamMeta && teamMeta.region) {
+          regiaoInput.value = teamMeta.region;
+        }
+      }
+
+      const elenco = jogadoresComposicaoList.filter(j => normalizarTexto(j.team) === normTime);
+
+      for (let i = 1; i <= 5; i++) {
+        const inp = document.getElementById(`jc-player-${i}`);
+        if (inp) {
+          inp.value = elenco[i - 1] ? elenco[i - 1].name : '';
+        }
+      }
+
+      if (statusEl) {
+        if (elenco.length >= 5) {
+          statusEl.textContent = `✅ Composição encontrada (${elenco.length} jogadores carregados automaticamente)`;
+          statusEl.className = 'text-[11px] font-bold text-emerald-400';
+        } else if (elenco.length > 0) {
+          statusEl.textContent = `⚠️ ${elenco.length} jogador(es) encontrado(s) na composição — complete os campos restantes para fechar 5 linhas.`;
+          statusEl.className = 'text-[11px] font-bold text-amber-400';
+        } else {
+          statusEl.textContent = `ℹ️ Nenhuma composição encontrada para "${timeVal}" — preencha os 5 jogadores manualmente.`;
+          statusEl.className = 'text-[11px] font-semibold text-gray-400';
+        }
+      }
+    }
+
+    /* =========================================================================
+       CONSTRUÇÃO DAS 5 LINHAS DO FORMULÁRIO DE JOGADOR MVP
+    ========================================================================= */
+    function inicializarLinhasMvp() {
+      const wrapper = document.getElementById('mvp-rows-wrapper');
+      if (!wrapper) return;
+
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `
+          <div class="bg-[#1f242d]/70 border border-dark rounded-xl p-2.5 grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Linha ${i} — Temporada</label>
+              <input type="text" id="mvp-temp-${i}" list="datalist-temporadas" required placeholder="Temporada" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Região</label>
+              <input type="text" id="mvp-reg-${i}" list="datalist-regioes" required placeholder="Região" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[10px] font-bold text-purple-300 mb-0.5">Jogador (Coluna Jogador)</label>
+              <input type="text" id="mvp-jog-${i}" list="datalist-jogadores" oninput="autoPreencherTimeDoJogadorMvp(${i})" required placeholder="Nome do Jogador" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Time (Coluna Time)</label>
+              <input type="text" id="mvp-time-${i}" list="datalist-times" required placeholder="Time do Jogador" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-bold text-gray-400 mb-0.5">Fase (Coluna Fase)</label>
+              <input type="text" id="mvp-fase-${i}" list="datalist-fases" required placeholder="Fase" class="w-full bg-[#161b22] border border-dark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-purple-500">
+            </div>
+          </div>
+        `;
+      }
+      wrapper.innerHTML = html;
+    }
+
+    function autoPreencherTimeDoJogadorMvp(rowIndex) {
+      const jogVal = (document.getElementById(`mvp-jog-${rowIndex}`)?.value || '').trim();
+      const timeInp = document.getElementById(`mvp-time-${rowIndex}`);
+      const regInp = document.getElementById(`mvp-reg-${rowIndex}`);
+      if (!jogVal || !timeInp) return;
+
+      const found = jogadoresComposicaoList.find(j => normalizarTexto(j.name) === normalizarTexto(jogVal));
+      if (found && found.team) {
+        timeInp.value = found.team;
+        if (regInp && !regInp.value.trim()) {
+          const teamMeta = listaTimesCompleta.find(t => normalizarTexto(t.name) === normalizarTexto(found.team));
+          if (teamMeta && teamMeta.region) regInp.value = teamMeta.region;
+        }
+      }
+    }
+
+    function replicarCamposMvp() {
+      const temp1 = document.getElementById('mvp-temp-1')?.value || '';
+      const reg1 = document.getElementById('mvp-reg-1')?.value || '';
+      const time1 = document.getElementById('mvp-time-1')?.value || '';
+      const fase1 = document.getElementById('mvp-fase-1')?.value || '';
+
+      for (let i = 2; i <= 5; i++) {
+        if (temp1) document.getElementById(`mvp-temp-${i}`).value = temp1;
+        if (reg1) document.getElementById(`mvp-reg-${i}`).value = reg1;
+        if (time1 && !document.getElementById(`mvp-time-${i}`).value) document.getElementById(`mvp-time-${i}`).value = time1;
+        if (fase1) document.getElementById(`mvp-fase-${i}`).value = fase1;
+      }
+    }
+
+    /* =========================================================================
+       ENVIO PARA O GOOGLE SHEETS VIA APPS SCRIPT (POST IFRAME + PÓS-MENSAGEM)
+    ========================================================================= */
+    function enviarParaAppsScript(payload) {
+      return new Promise((resolve, reject) => {
+        const webAppUrl = getWebAppUrl();
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(webAppUrl)) {
+          reject(new Error('Configure uma URL válida do Google Apps Script no topo da página.'));
+          return;
+        }
+
+        const requestId = 'gcr6_reg_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const iframeName = 'gcr6_iframe_' + requestId;
+        const iframe = document.createElement('iframe');
+        iframe.name = iframeName;
+        iframe.style.display = 'none';
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = webAppUrl;
+        form.target = iframeName;
+        form.style.display = 'none';
+
+        const fields = {
+          action: payload.action,
+          token: ACCESS_TOKEN,
+          requestId,
+          payload: JSON.stringify(payload)
+        };
+
+        Object.entries(fields).forEach(([k, v]) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = k;
+          input.value = v;
+          form.appendChild(input);
+        });
+
+        let settled = false;
+        const cleanup = () => {
+          window.removeEventListener('message', onMessage);
+          clearTimeout(timer);
+          form.remove();
+          iframe.remove();
+        };
+
+        const onMessage = (event) => {
+          const data = event.data;
+          if (!data || data.source !== 'GCR6_CLOUD' || data.requestId !== requestId || settled) return;
+          settled = true;
+          cleanup();
+          if (data.ok) resolve(data);
+          else reject(new Error(data.error || 'O Google Sheets recusou o registro.'));
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('Tempo limite aguardando confirmação do Google Sheets. Verifique se o novo Apps Script foi implantado.'));
+        }, 25000);
+
+        window.addEventListener('message', onMessage);
+        document.body.appendChild(iframe);
+        document.body.appendChild(form);
+        form.submit();
+      });
+    }
+
+    function mostrarFeedback(elementId, mensagem, isErro = false) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.textContent = mensagem;
+      el.classList.remove('hidden', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30', 'bg-red-500/15', 'text-red-300', 'border-red-500/30');
+      if (isErro) {
+        el.classList.add('bg-red-500/15', 'text-red-300', 'border', 'border-red-500/30');
+      } else {
+        el.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border', 'border-emerald-500/30');
+      }
+    }
+
+    function adicionarLogSessao(aba, linhas, detalhes, ok = true) {
+      sessionLogs.unshift({
+        hora: new Date().toLocaleTimeString('pt-BR'),
+        aba,
+        linhas,
+        detalhes,
+        ok
+      });
+
+      const body = document.getElementById('session-log-body');
+      const countEl = document.getElementById('session-log-count');
+      if (countEl) countEl.textContent = `${sessionLogs.length} ${sessionLogs.length === 1 ? 'envio' : 'envios'}`;
+      if (!body) return;
+
+      body.innerHTML = sessionLogs.map(item => `
+        <tr class="hover:bg-dark-hover/50">
+          <td class="px-3 py-2 font-mono text-gray-400">${item.hora}</td>
+          <td class="px-3 py-2 font-bold text-blue-300">${item.aba}</td>
+          <td class="px-3 py-2 font-mono font-extrabold text-white">${item.linhas}</td>
+          <td class="px-3 py-2 text-gray-300">${item.detalhes}</td>
+          <td class="px-3 py-2 text-center">
+            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${item.ok ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-red-500/20 text-red-300 border border-red-500/30'}">
+              ${item.ok ? 'Gravado' : 'Erro'}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    /* =========================================================================
+       HANDLERS DE ENVIO DOS 3 FORMULÁRIOS
+    ========================================================================= */
+    async function enviarTimeCampeao(event) {
+      event.preventDefault();
+      const btn = document.getElementById('btn-submit-tc');
+      const competicao = document.getElementById('tc-competicao').value.trim();
+      const temporada = document.getElementById('tc-temporada').value.trim();
+      const campeao = document.getElementById('tc-campeao').value.trim();
+
+      if (!competicao || !temporada || !campeao) return;
+
+      const jaNoRanking = timeExisteNoRanking(campeao);
+      btn.disabled = true;
+      btn.textContent = 'Gravando...';
+
+      try {
+        const resp = await enviarParaAppsScript({
+          action: 'registerTeamChampion',
+          competicao,
+          temporada,
+          campeao,
+          ensureInRanking: !jaNoRanking
+        });
+
+        if (!jaNoRanking) {
+          rankingTimesList.push(campeao);
+          preencherDatalists();
+          verificarTimeNoRanking();
+        }
+
+        const extraMsg = resp.addedToRanking || !jaNoRanking
+          ? ` O time "${campeao}" também foi inserido na coluna Time de Ranking Times.`
+          : ` O time "${campeao}" já constava em Ranking Times.`;
+
+        mostrarFeedback('feedback-tc', `✅ Time campeão "${campeao}" (${competicao} - ${temporada}) registrado com sucesso!${extraMsg}`, false);
+        adicionarLogSessao(
+          resp.addedToRanking || !jaNoRanking ? 'Histórico de Competições + Ranking Times' : 'Histórico de Competições',
+          resp.addedToRanking || !jaNoRanking ? '2 linhas' : '1 linha',
+          `${competicao} | ${temporada} | Campeão: ${campeao}`,
+          true
+        );
+
+        document.getElementById('tc-campeao').value = '';
+        document.getElementById('aviso-ranking-time').classList.add('hidden');
+      } catch (err) {
+        mostrarFeedback('feedback-tc', `❌ Erro: ${err.message}`, true);
+        adicionarLogSessao('Histórico de Competições', '0 linhas', err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🏆</span> Registrar';
+      }
+    }
+
+    async function enviarJogadoresCampeoes(event) {
+      event.preventDefault();
+      const btn = document.getElementById('btn-submit-jc');
+      const temporada = document.getElementById('jc-temporada').value.trim();
+      const regiao = document.getElementById('jc-regiao').value.trim().toUpperCase();
+      const time = document.getElementById('jc-time').value.trim();
+
+      const jogadores = [];
+      for (let i = 1; i <= 5; i++) {
+        const nomeJog = (document.getElementById(`jc-player-${i}`)?.value || '').trim();
+        if (!nomeJog) {
+          mostrarFeedback('feedback-jc', `⚠️ Preencha todos os 5 jogadores da composição (falta o Jogador ${i}).`, true);
+          return;
+        }
+        jogadores.push(nomeJog);
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Gravando 5 linhas...';
+
+      try {
+        await enviarParaAppsScript({
+          action: 'registerChampionPlayers',
+          temporada,
+          regiao,
+          time,
+          jogadores
+        });
+
+        mostrarFeedback('feedback-jc', `✅ 5 novas linhas registradas em "Jogadores Campeões" para ${time} (${temporada} - ${regiao}): ${jogadores.join(', ')}.`, false);
+        adicionarLogSessao(
+          'Jogadores Campeões',
+          '5 linhas',
+          `${time} (${temporada} • ${regiao}) → ${jogadores.join(', ')}`,
+          true
+        );
+      } catch (err) {
+        mostrarFeedback('feedback-jc', `❌ Erro: ${err.message}`, true);
+        adicionarLogSessao('Jogadores Campeões', '0 linhas', err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>👑</span> Salvar 5 Linhas';
+      }
+    }
+
+    async function enviarJogadoresMvp(event) {
+      event.preventDefault();
+      const btn = document.getElementById('btn-submit-mvp');
+      const registros = [];
+
+      for (let i = 1; i <= 5; i++) {
+        const temporada = (document.getElementById(`mvp-temp-${i}`)?.value || '').trim();
+        const regiao = (document.getElementById(`mvp-reg-${i}`)?.value || '').trim().toUpperCase();
+        const jogador = (document.getElementById(`mvp-jog-${i}`)?.value || '').trim();
+        const time = (document.getElementById(`mvp-time-${i}`)?.value || '').trim();
+        const fase = (document.getElementById(`mvp-fase-${i}`)?.value || '').trim();
+
+        if (!temporada || !regiao || !jogador || !time || !fase) {
+          mostrarFeedback('feedback-mvp', `⚠️ Preencha todos os campos da Linha ${i} (Temporada, Região, Jogador, Time e Fase) para registrar as 5 linhas.`, true);
+          return;
+        }
+
+        registros.push({ temporada, regiao, jogador, time, fase });
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Gravando 5 linhas...';
+
+      try {
+        await enviarParaAppsScript({
+          action: 'registerMvpPlayers',
+          registros
+        });
+
+        const resumoJogadores = registros.map(r => `${r.jogador} (${r.time} - ${r.fase})`).join(' | ');
+        mostrarFeedback('feedback-mvp', `✅ 5 novas linhas registradas com sucesso na aba "Jogadores MVP"!`, false);
+        adicionarLogSessao(
+          'Jogadores MVP',
+          '5 linhas',
+          resumoJogadores,
+          true
+        );
+
+        for (let i = 1; i <= 5; i++) {
+          document.getElementById(`mvp-jog-${i}`).value = '';
+        }
+      } catch (err) {
+        mostrarFeedback('feedback-mvp', `❌ Erro: ${err.message}`, true);
+        adicionarLogSessao('Jogadores MVP', '0 linhas', err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>⭐</span> Registrar 5 Linhas de MVP';
+      }
+    }
+
+    // Inicialização
+    (function init() {
+      const savedUrl = getWebAppUrl();
+      const urlInput = document.getElementById('input-webapp-url');
+      if (urlInput) urlInput.value = savedUrl;
+
+      inicializarLinhasMvp();
+      carregarDadosPlanilhas(false);
+    })();
+  </script>
+</body>
+</html>
