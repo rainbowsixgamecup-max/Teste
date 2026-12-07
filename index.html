@@ -4920,14 +4920,21 @@
     }
 
     function compareMatchesByRoundDesc(a, b, idxA = 0, idxB = 0) {
-      const rA = parseRoundSortKey(a.round);
-      const rB = parseRoundSortKey(b.round);
-      if (rA.hasRound && rB.hasRound) {
-        if (rB.num !== rA.num) return rB.num - rA.num;
-        const cmpText = rB.text.localeCompare(rA.text, 'pt-BR', { numeric: true });
-        if (cmpText !== 0) return cmpText;
-      } else if (rA.hasRound !== rB.hasRound) {
-        return rA.hasRound ? -1 : 1;
+      const infoA = getMatchCompAndPhase(a);
+      const infoB = getMatchCompAndPhase(b);
+      const sameComp = infoA.comp.toLowerCase() === infoB.comp.toLowerCase();
+      const samePhase = infoA.phase.toLowerCase() === infoB.phase.toLowerCase();
+
+      if (sameComp && samePhase) {
+        const rA = parseRoundSortKey(a.round);
+        const rB = parseRoundSortKey(b.round);
+        if (rA.hasRound && rB.hasRound) {
+          if (rB.num !== rA.num) return rB.num - rA.num;
+          const cmpText = rB.text.localeCompare(rA.text, 'pt-BR', { numeric: true });
+          if (cmpText !== 0) return cmpText;
+        } else if (rA.hasRound !== rB.hasRound) {
+          return rA.hasRound ? -1 : 1;
+        }
       }
       return idxA - idxB;
     }
