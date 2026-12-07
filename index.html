@@ -2184,6 +2184,13 @@
 
       const query = (document.getElementById('comp-roster-search')?.value || '').toLowerCase().trim();
 
+      const mvpCountByPlayer = new Map();
+      (Array.isArray(dataHistMvps) ? dataHistMvps : []).forEach(m => {
+        const pKey = (m.entity || '').toLowerCase().trim();
+        if (!pKey) return;
+        mvpCountByPlayer.set(pKey, (mvpCountByPlayer.get(pKey) || 0) + 1);
+      });
+
       const teamsMap = new Map();
 
       dataJogadores.forEach(j => {
@@ -2203,11 +2210,13 @@
 
         const entry = teamsMap.get(key);
         if (!entry.logo && j.logo) entry.logo = j.logo;
+        const pKey = (j.name || '').toLowerCase().trim();
+        const sheetMvpCount = mvpCountByPlayer.has(pKey) ? mvpCountByPlayer.get(pKey) : (j.mvps || 0);
         entry.players.push({
           name: j.name,
           naturalidade: (j.naturalidade || 'N/I').toUpperCase(),
           titles: j.titles || 0,
-          mvps: j.mvps || 0
+          mvps: sheetMvpCount
         });
       });
 
@@ -2230,7 +2239,7 @@
         if (matchingPlayers.length > 0) {
           filteredTeams.push({
             ...team,
-            players: matchingPlayers.sort((a, b) => b.titles - a.titles || a.name.localeCompare(b.name))
+            players: matchingPlayers.sort((a, b) => b.titles - a.titles || b.mvps - a.mvps || a.name.localeCompare(b.name))
           });
         }
       });
@@ -2263,6 +2272,7 @@
               <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${p.naturalidade}</span>
             </td>
             <td class="px-3 py-2 text-right font-extrabold text-yellow-400 text-xs font-mono">${p.titles}</td>
+            <td class="px-3 py-2 text-right font-extrabold text-purple-400 text-xs font-mono">${p.mvps}</td>
           </tr>
         `;
         }).join('');
@@ -2295,6 +2305,7 @@
                     <th class="px-3 py-2">Jogador</th>
                     <th class="px-3 py-2 text-center">Naturalidade</th>
                     <th class="px-3 py-2 text-right">Títulos</th>
+                    <th class="px-3 py-2 text-right">MVPs</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-dark text-gray-200">
